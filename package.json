@@ -1,0 +1,9 @@
+{
+  "name": "island-racing-pc-mobile-controller",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "vite --host 0.0.0.0", "build": "vite build", "preview": "vite preview --host 0.0.0.0"},
+  "dependencies": {"@supabase/supabase-js": "2.57.4", "three": "0.180.0", "qrcodejs": "1.0.0", "gsap": "3.13.0"},
+  "devDependencies": {"vite": "6.4.1"}
+}

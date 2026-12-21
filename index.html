@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2b8ff0"><title>ISLAND RACING — PC Host</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/menu.css">
+  <link rel="stylesheet" href="assets/css/solo.css">
+</head>
+<body class="host-body">
+  <main id="app">
+    <section id="menuScreen" class="screen menu-screen">
+    <svg class="world" viewBox="0 0 320 180" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
+      <defs><g id="cl"><rect x="6" y="0" width="14" height="4" fill="#fff"/><rect x="0" y="4" width="30" height="6" fill="#fff"/><rect x="0" y="10" width="30" height="2" fill="#cfe8ff"/></g></defs>
+      <rect width="320" height="30" fill="#2b8ff0"/><rect y="30" width="320" height="28" fill="#4aa8ff"/><rect y="58" width="320" height="26" fill="#7cc8ff"/><rect y="84" width="320" height="14" fill="#b5e6ff"/><rect y="98" width="320" height="6" fill="#ffe8a3"/>
+      <g class="sun" transform="translate(252 42)"><circle r="27" fill="#fff6c2" opacity=".3"/><circle r="20" fill="#ffe27a" opacity=".55"/><circle r="14" fill="#ffd23f"/></g>
+      <g class="cloud" style="--y:12px;--d:90s;--s:-20s"><use href="#cl"/></g><g class="cloud" style="--y:34px;--d:130s;--s:-80s"><use href="#cl"/></g><g class="cloud" style="--y:56px;--d:70s;--s:-45s"><use href="#cl"/></g><g class="cloud" style="--y:22px;--d:110s;--s:-5s"><use href="#cl"/></g>
+      <polygon points="0,104 0,84 26,70 44,86 72,62 108,104" fill="#6aa6d8"/><polygon points="240,104 262,76 288,90 306,72 320,80 320,104" fill="#6aa6d8"/>
+      <polygon points="136,104 178,52 192,52 234,104" fill="#7a4e3c"/><polygon points="192,52 234,104 200,104" fill="#5a3a2c"/><rect x="178" y="52" width="14" height="3" fill="#ff6a1f"/><rect x="184" y="55" width="3" height="9" fill="#ff8a2f"/>
+      <rect class="puff" x="182" y="46" width="6" height="5" fill="#d7deea"/><rect class="puff" style="animation-delay:-1.2s" x="188" y="46" width="5" height="4" fill="#bfc8d8"/><rect class="puff" style="animation-delay:-2.4s" x="178" y="46" width="5" height="4" fill="#e6ebf4"/>
+      <rect y="104" width="320" height="14" fill="#35c3f0"/><rect y="118" width="320" height="16" fill="#1fa6e0"/><rect y="134" width="320" height="10" fill="#1488c8"/>
+      <g id="waves" class="waves"></g>
+      <polygon points="0,118 0,92 22,84 58,80 94,86 118,98 140,118" fill="#2a9a4a"/><polygon points="0,92 22,84 58,80 94,86 74,93 30,95" fill="#4fd16a"/><polygon points="0,118 140,118 150,124 0,124" fill="#f6dc94"/>
+      <g id="palms"></g>
+      <rect y="134" width="320" height="10" fill="#f6dc94"/><rect y="142" width="320" height="2" fill="#e8c577"/><rect y="144" width="320" height="24" fill="#3b4157"/><rect y="168" width="320" height="12" fill="#2fa84f"/><rect y="168" width="320" height="2" fill="#1f7a37"/>
+      <g id="curbs"></g>
+      <line class="dash" x1="-20" x2="340" y1="156" y2="156" stroke="#ffe27a" stroke-width="2" stroke-dasharray="14 10"/>
+      <g id="svgCar" style="display:none"><g id="heroCarG"></g></g>
+      <g id="fgPalms"></g>
+    </svg>
+    <canvas id="menuHeroCanvas" class="menu-hero-canvas" width="160" height="76" aria-hidden="true"></canvas>
+
+    <div class="menu-ui">
+      <header class="logo" id="logo"><div class="flags"></div><h1 class="logo-text" aria-label="Island Racing"><span class="l1">ISLAND</span><span class="l2">RACING</span></h1><p class="tag">ONLINE MULTIPLAYER RACING</p></header>
+      <nav class="menu-list" id="menuList" aria-label="Main menu">
+        <button id="playBtn" class="pbtn c-coral"><i class="ico" data-ico="flag"></i><span>PLAY RACE<small>SOLO OR ONLINE</small></span></button>
+        <button id="garageBtn" class="pbtn c-yellow"><i class="ico" data-ico="garage"></i><span>GARAGE<small>PICK YOUR CAR</small></span></button>
+        <button id="trackBtn" class="pbtn c-cyan"><i class="ico" data-ico="pin"></i><span>TRACK SELECT<small>3 ISLAND CIRCUITS</small></span></button>
+        <button id="createRoomBtn" class="pbtn c-green"><i class="ico" data-ico="people"></i><span>MULTIPLAYER<small>CREATE RACE ROOM</small></span></button>
+        <button id="boardBtn" class="pbtn c-orange"><i class="ico" data-ico="cup"></i><span>LEADERBOARD<small>BEST RACE TIMES</small></span></button>
+        <button id="settingsBtn" class="pbtn c-lilac"><i class="ico" data-ico="gear"></i><span>SETTINGS<small>MOTION / SCREEN</small></span></button>
+      </nav>
+    </div>
+
+    <div class="sel-chip" aria-live="polite"><span>CAR <b id="chipCar">-</b></span><span>TRACK <b id="chipTrack">-</b></span></div>
+    <div class="version">BUILD 0.1.0 · ISLAND RACING</div>
+
+
+    <div id="sheetMode" class="sheet hidden" role="dialog" aria-label="Select mode"><div class="panel" style="--hc:#ff6b4a"><div class="p-head"><h2>SELECT MODE</h2><button class="pbtn mini c-yellow" data-close>BACK</button></div>
+      <div class="p-body"><div class="mode-grid">
+        <button id="modeSolo" class="mcard c-coral"><i class="ico big" data-ico="car"></i><h3>SINGLE PLAYER</h3><p>Race alone. Explore every track.</p></button>
+        <button id="modeOnline" class="mcard c-green"><i class="ico big" data-ico="people"></i><h3>ONLINE MULTIPLAYER</h3><p>Create a room. Phones are controllers.</p></button>
+      </div><button id="quickDemoBtn" class="pbtn mini c-lilac mode-extra">PHONE CONTROLLER TEST LOBBY</button></div></div></div>
+
+    <div id="sheetSolo" class="sheet hidden" role="dialog" aria-label="Single player setup"><div class="panel" style="--hc:#ff6b4a"><div class="p-head"><h2>SINGLE PLAYER</h2><button class="pbtn mini c-yellow" id="soloBack">BACK</button></div><div class="p-body" id="soloBody"></div></div></div>
+
+    <div id="sheetGarage" class="sheet hidden" role="dialog" aria-label="Garage"><div class="panel gar-panel" style="--hc:#ffd23f"><div class="p-head"><div class="gar-head-title"><span class="gar-brand">ISLAND RACING</span><h2>GARAGE</h2></div><button class="pbtn mini c-coral" data-close>BACK</button></div>
+      <div class="p-body garage-wrap">
+        <div class="garage">
+          <div class="stage stage-2d"><canvas id="garageCanvas2D" width="280" height="148" aria-label="2D pixel art car showroom"></canvas></div>
+          <div class="gar-info">
+            <div class="gar-name" id="gName">-</div>
+            <div class="gar-badges"><span id="gClass" class="chip">-</span><span id="gTrans" class="chip trans">-</span></div>
+            <p class="gar-desc" id="gDesc"></p>
+            <div id="gStats" class="gar-stats"></div>
+            <div class="row2"><button class="pbtn mini c-cyan" id="gPrev">PREVIOUS</button><button class="pbtn mini c-cyan" id="gNext">NEXT</button></div>
+            <div class="row2 gar-act"><button class="pbtn mini c-green" id="gSelect">SELECT CAR</button><button class="pbtn mini c-orange" id="gRev">REV ENGINE</button></div>
+          </div>
+        </div>
+        <div id="garageList" class="gar-sections" aria-label="Car catalog"></div>
+      </div></div></div>
+    <div id="sheetTracks" class="sheet hidden" role="dialog" aria-label="Track select"><div class="panel" style="--hc:#35d0f0"><div class="p-head"><h2>TRACK SELECT</h2><button class="pbtn mini c-coral" data-close>BACK</button></div><div class="p-body"><div id="trackGrid" class="track-grid"></div></div></div></div>
+
+    <div id="sheetBoard" class="sheet hidden" role="dialog" aria-label="Leaderboard"><div class="panel" style="--hc:#ff9a2e"><div class="p-head"><h2>LEADERBOARD</h2><button class="pbtn mini c-coral" data-close>BACK</button></div><div class="p-body"><div id="boardList" class="board"></div></div></div></div>
+
+    <div id="sheetSettings" class="sheet hidden" role="dialog" aria-label="Settings"><div class="panel narrow" style="--hc:#b79cff"><div class="p-head"><h2>SETTINGS</h2><button class="pbtn mini c-coral" data-close>BACK</button></div>
+      <div class="p-body"><div class="setting"><span>REDUCE MOTION<small>Stops ambient menu animation</small></span><button id="rmBtn" class="pbtn mini c-cyan tog">OFF</button></div>
+        <div class="setting"><span>FULLSCREEN<small>Toggle full screen display</small></span><button id="fsBtn" class="pbtn mini c-cyan tog">OFF</button></div></div></div></div>
+  </section>
+
+    <!-- STEP 1: ROOM SETUP SCREEN (BUAT ROOM) -->
+    <section id="mpSetupScreen" class="screen mp-setup-screen hidden" aria-label="Setup Room Multiplayer">
+      <header class="topbar mp-topbar">
+        <div class="brand small"><span class="brand-mark">IR</span><span>MULTIPLAYER <b>SETUP</b></span></div>
+        <button id="setupBackBtn" class="btn tiny ghost" type="button">BACK</button>
+      </header>
+      <div class="mp-setup-wrap">
+        <div class="mp-setup-card" id="mpSetupCard">
+          <div class="mp-setup-head">
+            <span class="mp-eyebrow">BUAT ROOM BARU</span>
+            <h2>ATUR BALAPAN</h2>
+          </div>
+
+          <div class="mp-setup-grid">
+            <!-- MAKS PLAYER -->
+            <div class="mp-opt-group">
+              <label>MAKS. PLAYER</label>
+              <div class="mp-seg" id="optMaxPlayers" role="radiogroup" aria-label="Maksimal player">
+                <button type="button" data-val="2">2</button>
+                <button type="button" data-val="3">3</button>
+                <button type="button" data-val="4" class="active">4</button>
+              </div>
+            </div>
+
+            <!-- BOT ON/OFF -->
+            <div class="mp-opt-group">
+              <label>BERMAIN DENGAN BOT</label>
+              <div class="mp-seg" id="optUseBot" role="radiogroup" aria-label="Bermain dengan bot">
+                <button type="button" data-val="1" class="active">YA</button>
+                <button type="button" data-val="0">TIDAK</button>
+              </div>
+            </div>
+
+            <!-- BOT DIFFICULTY -->
+            <div class="mp-opt-group" id="botDiffGroup">
+              <label>DIFFICULTY BOT</label>
+              <div class="mp-seg" id="optBotDiff" role="radiogroup" aria-label="Kesulitan bot">
+                <button type="button" data-val="easy">EASY</button>
+                <button type="button" data-val="medium" class="active">MED</button>
+                <button type="button" data-val="hard">HARD</button>
+              </div>
+            </div>
+
+            <!-- PILIH MAP -->
+            <div class="mp-opt-group">
+              <label>PILIH MAP / ARENA</label>
+              <div class="mp-map-grid" id="optMapGrid" role="radiogroup" aria-label="Pilih map">
+                <button type="button" data-val="coastline-loop" class="active">COASTLINE LOOP</button>
+                <button type="button" data-val="volcano-drift">VOLCANO DRIFT</button>
+                <button type="button" data-val="coral-harbor">CORAL HARBOR</button>
+                <button type="button" data-val="palm-sprint">PALM SPRINT</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="confirmCreateRoomBtn" class="mp-enter-btn" type="button">
+            <span>BUAT ROOM</span>
+            <kbd>ENTER ↵</kbd>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: LOBBY ROOM (KIRI: 4 KOTAK MOBIL PEMAIN, KANAN: QR CODE & PIN) -->
+    <section id="lobbyScreen" class="screen lobby-screen hidden">
+      <header class="topbar mp-topbar">
+        <div class="brand small"><span class="brand-mark">IR</span><span>LOBBY <b>ROOM</b></span></div>
+        <div class="mp-top-meta">
+          <span id="playerCount" class="mp-meta-chip">0/4 PLAYER</span>
+          <button id="backMenuBtn" class="btn tiny ghost" type="button">BACK</button>
+        </div>
+      </header>
+
+      <div class="mp-lobby-layout">
+        <!-- LEFT: 4 KOTAK PILIHAN MOBIL SETIAP PEMAIN -->
+        <div class="mp-slots-col">
+          <div class="mp-slots-head">
+            <h3>PILIHAN MOBIL PEMAIN</h3>
+            <small>Pilih lewat HP masing-masing · Tidak boleh sama</small>
+          </div>
+          <div id="mpSlotGrid" class="mp-slot-grid" aria-label="Slot pemain 1 sampai 4"></div>
+          <div id="playerList" class="hidden"></div>
+          <!-- Hidden selects kept synced for menu.js compatibility -->
+          <select id="trackSelect" class="hidden"><option value="coastline-loop">Coastline Loop</option><option value="volcano-drift">Volcano Drift</option><option value="coral-harbor">Coral Harbor</option><option value="palm-sprint">Palm Sprint</option></select>
+          <select id="carSelect" class="hidden"><option value="sunray-gt">Sunray GT</option><option value="monsoon-x">Monsoon X</option><option value="viper-r">Viper R</option><option value="reef-rs">Reef RS</option><option value="palm-gt">Palm GT</option><option value="storm-v8">Storm V8</option><option value="blaze-x">Blaze X</option><option value="titan-suv">Titan SUV</option></select>
+        </div>
+
+        <!-- RIGHT: PIN + QR CODE + START -->
+        <aside class="mp-qr-col">
+          <div class="mp-pin-card">
+            <span class="mp-eyebrow">PIN ROOM</span>
+            <strong id="roomCode" class="mp-pin-code">------</strong>
+            <div id="qrBox" class="mp-qr-box"></div>
+            <p class="mp-url-txt"><span id="controllerUrl"></span></p>
+            <button id="copyUrlBtn" class="mp-copy-btn" type="button">COPY LINK CONTROLLER</button>
+          </div>
+          <div class="mp-room-summary" id="lobbySummary">4 PLAYER · BOT: MED · COASTLINE LOOP</div>
+          <button id="startRaceBtn" class="mp-start-btn" type="button">START RACE</button>
+          <p id="lobbyStatus" class="mp-status-txt">Scan QR / masukkan PIN di HP untuk bergabung.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- COMPACT 16-BIT TOP-LEFT HUD: POS / LAP / TIME -->
+      <div class="mp-hud mp-tl" aria-label="Race information">
+        <div class="mp-pill">
+          <svg class="mp-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="4" fill="#ffd23f"/><rect x="3" y="5" width="2" height="2" fill="#ffd23f"/><rect x="2" y="7" width="4" height="1" fill="#ff9a2e"/></svg>
+          <span class="mp-lbl">POS</span>
+          <strong id="positionHud">1<sup>/1</sup></strong>
+        </div>
+        <div class="mp-pill">
+          <svg class="mp-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="2" fill="#fff"/><rect x="3" y="1" width="2" height="2" fill="#1b1b2f"/><rect x="5" y="1" width="2" height="2" fill="#fff"/><rect x="1" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="3" y="3" width="2" height="2" fill="#fff"/><rect x="5" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="1" y="5" width="1" height="3" fill="#ff9a2e"/></svg>
+          <span class="mp-lbl">LAP</span>
+          <strong id="lapHud">1/3</strong>
+        </div>
+        <div class="mp-pill time">
+          <svg class="mp-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="4" height="6" fill="#7ff3ff"/><rect x="1" y="2" width="6" height="4" fill="#7ff3ff"/><rect x="3" y="2" width="2" height="3" fill="#1b1b2f"/><rect x="4" y="4" width="2" height="1" fill="#1b1b2f"/></svg>
+          <strong id="timeHud">00:00.0</strong>
+        </div>
+      </div>
+
+      <!-- COMPACT 16-BIT TOP-RIGHT: PAUSE + LIVE TRACK MINIMAP -->
+      <div class="mp-hud mp-tr">
+        <button id="pauseBtn" class="mp-pause" aria-label="Pause" type="button">
+          <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="#111626"/><rect x="7" y="1" width="3" height="10" fill="#111626"/></svg>
+        </button>
+        <div class="mp-map-box">
+          <canvas id="mpMap" width="112" height="84" aria-label="Track minimap"></canvas>
+        </div>
+      </div>
+
+      <!-- COMPACT BOTTOM-LEFT: TRACK & MODE -->
+      <div class="mp-hud mp-bl">
+        <div class="mp-track-chip">
+          <span id="trackHud">COASTLINE LOOP</span>
+        </div>
+      </div>
+
+      <!-- COMPACT BOTTOM-RIGHT: SPEED / MAX / GEAR / RPM -->
+      <div class="mp-hud mp-br">
+        <div class="mp-speed-card">
+          <div class="mp-sp-top">
+            <span id="mpGear" class="mp-gear">G1</span>
+            <strong id="speedHud">0 / 188 KM/H</strong>
+          </div>
+          <div class="mp-rpm-bar" aria-hidden="true"><i id="mpRpmFill"></i></div>
+        </div>
+      </div>
+
+      <div id="countdown" class="countdown hidden">3</div>
+      <div id="pauseOverlay" class="overlay hidden"><div class="overlay-card"><p class="eyebrow">RACE PAUSED</p><h2>TAKE A BREATH.</h2><button id="resumeBtn" class="btn primary wide">RESUME</button><button id="exitRaceBtn" class="btn ghost wide">EXIT RACE</button></div></div>
+      <div id="finishOverlay" class="overlay hidden"><div class="overlay-card"><p class="eyebrow">FINISH LINE</p><h2 id="finishTitle">RACE COMPLETE</h2><p id="finishTime" class="finish-time">00:00.0</p><button id="returnLobbyBtn" class="btn primary wide">BACK TO LOBBY</button></div></div>
+    </section>
+
+    <section id="soloScreen" class="screen solo-screen hidden">
+      <canvas id="soloCanvas"></canvas>
+
+      <!-- COMPACT TOP-LEFT 16-BIT RACING HUD -->
+      <div class="s-hud s-hud-tl" aria-label="Race HUD">
+        <div class="hud-row-top">
+          <div class="hpill">
+            <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="4" fill="#ffd23f"/><rect x="3" y="5" width="2" height="2" fill="#ffd23f"/><rect x="2" y="7" width="4" height="1" fill="#ff9a2e"/></svg>
+            <span class="hlbl">POS</span><strong id="sPos">1<sup>/1</sup></strong>
+          </div>
+          <div class="hpill">
+            <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="2" fill="#fff"/><rect x="3" y="1" width="2" height="2" fill="#1b1b2f"/><rect x="5" y="1" width="2" height="2" fill="#fff"/><rect x="1" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="3" y="3" width="2" height="2" fill="#fff"/><rect x="5" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="1" y="5" width="1" height="3" fill="#ff9a2e"/></svg>
+            <span class="hlbl">LAP</span><strong id="sLap">1/3</strong>
+          </div>
+          <div class="hpill time">
+            <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="4" height="6" fill="#7ff3ff"/><rect x="1" y="2" width="6" height="4" fill="#7ff3ff"/><rect x="3" y="2" width="2" height="3" fill="#1b1b2f"/><rect x="4" y="4" width="2" height="1" fill="#1b1b2f"/></svg>
+            <strong id="sTime">00:00.0</strong>
+          </div>
+        </div>
+        <div class="hud-car-card">
+          <div class="hud-sp-block">
+            <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="6" height="4" fill="#35d0f0"/><rect x="2" y="3" width="4" height="2" fill="#0d1630"/><rect x="4" y="2" width="1" height="2" fill="#ffd23f"/><rect x="5" y="1" width="1" height="2" fill="#ff5a3c"/><rect x="1" y="6" width="6" height="1" fill="#35d0f0"/></svg>
+            <strong id="sSpeed">0</strong><span class="hunit">KM/H</span>
+            <div class="gear-pill"><small id="sTransTag">AUTO</small><b id="sGear">D</b></div>
+          </div>
+          <div class="hud-bars">
+            <div class="hbar"><svg class="hico-sm" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="5" width="1" height="2" fill="#35d0f0"/><rect x="3" y="3" width="1" height="4" fill="#4ddb7a"/><rect x="5" y="1" width="1" height="6" fill="#ff9a2e"/><rect x="7" y="1" width="1" height="6" fill="#ff4d4f"/></svg><span class="hlbl">RPM</span><div class="seg" id="sRpm"></div></div>
+            <div class="hbar"><svg class="hico-sm" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="2" height="1" fill="#d6e0f0"/><rect x="2" y="1" width="4" height="6" fill="#ffd23f"/><rect x="2" y="3" width="4" height="2" fill="#35d0f0"/><rect x="3" y="7" width="2" height="1" fill="#ff5a3c"/></svg><span class="hlbl">N2O</span><div class="seg" id="sNitro"></div></div>
+          </div>
+          <div class="seg hidden" id="sGauge"></div>
+          <em id="sBest" class="hbest">BEST --:--.-</em>
+        </div>
+      </div>
+
+      <!-- COMPACT TOP-RIGHT PAUSE & MINIMAP -->
+      <div class="s-hud s-tr">
+        <button id="sPause" class="arc-pause" aria-label="Pause" type="button">
+          <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="#1b1b2f"/><rect x="7" y="1" width="3" height="10" fill="#1b1b2f"/></svg>
+        </button>
+        <div class="map-box"><canvas id="sMap" width="96" height="76"></canvas></div>
+      </div>
+
+      <div id="sCount" class="s-count hidden"></div><div id="sBanner" class="s-banner hidden"></div>
+      <div id="sTest" class="s-test hidden"><b>TEST MODE</b><div class="tp-btns"><button id="tPrev" class="pbtn mini c-cyan">PREV TRACK</button><button id="tNext" class="pbtn mini c-cyan">NEXT TRACK</button><button id="tRespawn" class="pbtn mini c-yellow">RESPAWN</button></div><div id="tMetrics"></div></div>
+      <pre id="sDebug" class="s-debug hidden"></pre>
+
+      <!-- PROFESSIONAL 16-BIT RACING MOBILE CONTROLLER -->
+      <div id="sTouch" class="s-touch hidden">
+        <!-- LEFT: Enlarged Steering Wheel + Pure Arrow Shifters (Manual-only) -->
+        <div class="arc-left">
+          <div class="wheel-wrap">
+            <div class="w-dir left" id="wDirL" aria-hidden="true"></div>
+            <div class="s-wheel" id="sWheel" role="slider" aria-label="Steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"></div>
+            <div class="w-dir right" id="wDirR" aria-hidden="true"></div>
+          </div>
+          <div id="sShiftWrap" class="arc-gears hidden">
+            <button id="sShiftUp" class="cbtn c-gup icon-only" type="button" aria-label="Gear up">
+              <svg class="ctrl-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4L4 14h5v6h6v-6h5L12 4z" fill="#4ddb7a" stroke="#111524" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button id="sShiftDown" class="cbtn c-gdown icon-only" type="button" aria-label="Gear down">
+              <svg class="ctrl-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20l8-10h-5V4H9v6H4l8 10z" fill="#ff9a2e" stroke="#111524" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Pure Icon Pedals (Gas, Brake, Clutch) + NOS Tank w/ Lightning -->
+        <div class="arc-right">
+          <div class="arc-row top">
+            <button id="sBoostBtn" class="cbtn c-boost icon-only" data-k="nitro" type="button" aria-label="Boost nitro">
+              <svg class="ctrl-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <!-- Gas cylinder / NOS bottle -->
+                <rect x="9.5" y="1.5" width="5" height="2.5" rx="0.8" fill="#d6e0f0" stroke="#111524" stroke-width="1.2"/>
+                <rect x="8.5" y="4" width="7" height="2" rx="0.8" fill="#35d0f0" stroke="#111524" stroke-width="1.2"/>
+                <rect x="6" y="6" width="12" height="14.5" rx="4" fill="#0d88b5" stroke="#111524" stroke-width="1.6"/>
+                <rect x="7.5" y="7.5" width="2.2" height="11" rx="1" fill="#7ff3ff" opacity="0.55"/>
+                <!-- Lightning bolt icon in center -->
+                <path d="M13 8.2L8.8 14h3l-0.8 4.8L15.2 13h-3l0.8-4.8z" fill="#ffd23f" stroke="#111524" stroke-width="0.9" stroke-linejoin="round"/>
+                <!-- Tiny flame tip -->
+                <path d="M9.5 20.5L12 23.2l2.5-2.7z" fill="#ff5a3c"/>
+              </svg>
+            </button>
+            <button id="sClutchBtn" class="cbtn c-clutch icon-only hidden" data-k="clutch" type="button" aria-label="Clutch pedal">
+              <svg class="ctrl-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="10.5" y="1.5" width="3" height="5" rx="0.8" fill="#9ca8c2" stroke="#111524" stroke-width="1.1"/>
+                <rect x="5.5" y="5.5" width="13" height="16" rx="2.5" fill="#172a3e" stroke="#35d0f0" stroke-width="1.6"/>
+                <rect x="7.8" y="8" width="8.4" height="2.2" rx="1" fill="none" stroke="#7ff3ff" stroke-width="1.3"/>
+                <rect x="7.8" y="12.2" width="8.4" height="2.2" rx="1" fill="none" stroke="#7ff3ff" stroke-width="1.3"/>
+                <rect x="7.8" y="16.4" width="8.4" height="2.2" rx="1" fill="none" stroke="#7ff3ff" stroke-width="1.3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="arc-row bot pedals-row">
+            <button class="cbtn c-brake pedal-btn pedal-brake icon-only" data-k="brake" type="button" aria-label="Brake pedal">
+              <svg class="ctrl-ico pedal-svg" viewBox="0 0 36 40" aria-hidden="true">
+                <rect x="15" y="0.5" width="6" height="5" rx="1" fill="#464d5e"/>
+                <rect x="3" y="4.5" width="30" height="33" rx="6" fill="#1e222e" stroke="#ff5a3c" stroke-width="2.6"/>
+                <rect x="7.5" y="10" width="21" height="4.5" rx="2.2" fill="none" stroke="#ff7a5c" stroke-width="1.8"/>
+                <rect x="7.5" y="18.5" width="21" height="4.5" rx="2.2" fill="none" stroke="#ff7a5c" stroke-width="1.8"/>
+                <rect x="7.5" y="27" width="21" height="4.5" rx="2.2" fill="none" stroke="#ff7a5c" stroke-width="1.8"/>
+                <circle cx="9" cy="34.2" r="1.3" fill="#ff9a80"/>
+                <circle cx="27" cy="34.2" r="1.3" fill="#ff9a80"/>
+              </svg>
+            </button>
+            <button class="cbtn c-gas pedal-btn pedal-gas icon-only" data-k="throttle" type="button" aria-label="Gas pedal">
+              <svg class="ctrl-ico pedal-svg" viewBox="0 0 30 56" aria-hidden="true">
+                <path d="M5 4h20l2.5 47a3 3 0 0 1-3 3H5.5a3 3 0 0 1-3-3L5 4z" fill="#16221c" stroke="#4ddb7a" stroke-width="2.5"/>
+                <rect x="7.5" y="9" width="15" height="3.8" rx="1.9" fill="none" stroke="#7dff9f" stroke-width="1.6"/>
+                <rect x="7" y="17" width="16" height="3.8" rx="1.9" fill="none" stroke="#7dff9f" stroke-width="1.6"/>
+                <rect x="6.5" y="25" width="17" height="3.8" rx="1.9" fill="none" stroke="#7dff9f" stroke-width="1.6"/>
+                <rect x="6" y="33" width="18" height="3.8" rx="1.9" fill="none" stroke="#7dff9f" stroke-width="1.6"/>
+                <rect x="5.5" y="41" width="19" height="3.8" rx="1.9" fill="none" stroke="#7dff9f" stroke-width="1.6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="sLoad" class="s-overlay hidden"><div class="panel narrow" style="--hc:#ffd23f"><div class="p-head"><h2>LOADING</h2></div><div class="p-body"><p id="sLoadTxt">PREPARING</p><div class="loadbar"><i id="sLoadFill"></i><b id="sLoadCar"></b></div></div></div></div>
+      <div id="sPausePanel" class="s-overlay hidden"><div class="panel narrow" style="--hc:#35d0f0"><div class="p-head"><h2>PAUSED</h2></div><div class="p-body stack"><button id="sResume" class="pbtn c-green">RESUME</button><button id="sRestart" class="pbtn c-yellow">RESTART RACE</button><button id="sSettings" class="pbtn c-lilac">SETTINGS</button><button id="sExit" class="pbtn c-coral">EXIT TO MENU</button></div></div></div>
+      <div id="sSetPanel" class="s-overlay hidden"><div class="panel narrow" style="--hc:#b79cff"><div class="p-head"><h2>SETTINGS</h2></div><div class="p-body">
+        <div class="setting"><span>CHASE CAMERA<small>Near or far view</small></span><button id="oCam" class="pbtn mini c-cyan tog">NEAR</button></div>
+        <div class="setting"><span>TOUCH CONTROLS<small>On-screen buttons</small></span><button id="oTouch" class="pbtn mini c-cyan tog">OFF</button></div>
+        <div class="setting"><span>STEER SENS<small>Steering wheel responsiveness</small></span><div style="display:flex;align-items:center;gap:8px;min-width:130px;"><input id="oSens" type="range" min="0.5" max="2.0" step="0.05" value="1" style="width:96px;accent-color:#4ddb7a;cursor:pointer;"><b id="oSensVal" style="font-size:9px;min-width:36px;text-align:right;">1.00×</b></div></div>
+        <div class="setting"><span>CLUTCH MODE<small>Manual bite point simulation</small></span><button id="oClutchMode" class="pbtn mini c-yellow tog on">ARCADE</button></div>
+        <div class="setting"><span>INFO PANEL<small>FPS and system status</small></span><button id="oInfo" class="pbtn mini c-cyan tog">OFF</button></div>
+        <button id="oBack" class="pbtn mini c-coral wide-btn">BACK</button></div></div></div>
+      <div id="sResult" class="s-overlay hidden"><div class="panel narrow" style="--hc:#4ddb7a"><div class="p-head"><h2>RACE COMPLETE</h2></div><div class="p-body">
+        <div class="res"><span>TOTAL TIME</span><b id="rTime">-</b></div><div class="res"><span>BEST LAP</span><b id="rBest">-</b></div><div class="res"><span>POSITION</span><b id="rPos">-</b></div><div class="res"><span>TRACK</span><b id="rTrack">-</b></div><div class="res"><span>CAR</span><b id="rCar">-</b></div><p id="rNew" class="rnew hidden">NEW PERSONAL BEST!</p>
+        <div class="row2"><button id="rRestart" class="pbtn mini c-yellow">RESTART</button><button id="rMenu" class="pbtn mini c-coral">BACK TO MENU</button></div></div></div></div>
+    </section>
+    <div id="sWipe" class="s-wipe" aria-hidden="true"></div>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/menu.js"></script>
+  <script type="module" src="assets/js/solo.js"></script>
+</body></html>

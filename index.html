@@ -112,12 +112,33 @@
             </div>
 
             <!-- JUMLAH BOT -->
-            <div class="mp-opt-group mp-opt-span2" id="botCountGroup">
+            <div class="mp-opt-group" id="botCountGroup">
               <label>JUMLAH BOT</label>
               <div class="mp-seg" id="optBotCount" role="radiogroup" aria-label="Jumlah bot">
                 <button type="button" data-val="1">1</button>
                 <button type="button" data-val="2">2</button>
                 <button type="button" data-val="3" class="active">3</button>
+              </div>
+            </div>
+
+            <!-- LEVEL BOT (SAMA SEPERTI STAGE SOLO) -->
+            <div class="mp-opt-group" id="botDiffGroup">
+              <label>LEVEL BOT</label>
+              <div class="mp-seg" id="optBotDiff" role="radiogroup" aria-label="Level bot">
+                <button type="button" data-val="easy">EASY</button>
+                <button type="button" data-val="normal" class="active">NORMAL</button>
+                <button type="button" data-val="hard">HARD</button>
+              </div>
+            </div>
+
+            <!-- LAPS (SAMA SEPERTI STAGE SOLO) -->
+            <div class="mp-opt-group mp-opt-span2">
+              <label>LAPS</label>
+              <div class="mp-seg" id="optLaps" role="radiogroup" aria-label="Jumlah lap">
+                <button type="button" data-val="1">1</button>
+                <button type="button" data-val="2">2</button>
+                <button type="button" data-val="3" class="active">3</button>
+                <button type="button" data-val="5">5</button>
               </div>
             </div>
           </div>
@@ -188,49 +209,123 @@
     <section id="gameScreen" class="screen game-screen hidden">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- COMPACT 16-BIT TOP-LEFT HUD: POS / LAP / TIME -->
-      <div class="mp-hud mp-tl" aria-label="Race information">
-        <div class="mp-pill">
-          <svg class="mp-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="4" fill="#ffd23f"/><rect x="3" y="5" width="2" height="2" fill="#ffd23f"/><rect x="2" y="7" width="4" height="1" fill="#ff9a2e"/></svg>
-          <span class="mp-lbl">POS</span>
-          <strong id="positionHud">1<sup>/1</sup></strong>
-        </div>
-        <div class="mp-pill">
-          <svg class="mp-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="2" fill="#fff"/><rect x="3" y="1" width="2" height="2" fill="#1b1b2f"/><rect x="5" y="1" width="2" height="2" fill="#fff"/><rect x="1" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="3" y="3" width="2" height="2" fill="#fff"/><rect x="5" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="1" y="5" width="1" height="3" fill="#ff9a2e"/></svg>
-          <span class="mp-lbl">LAP</span>
-          <strong id="lapHud">1/3</strong>
-        </div>
-        <div class="mp-pill time">
-          <svg class="mp-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="4" height="6" fill="#7ff3ff"/><rect x="1" y="2" width="6" height="4" fill="#7ff3ff"/><rect x="3" y="2" width="2" height="3" fill="#1b1b2f"/><rect x="4" y="4" width="2" height="1" fill="#1b1b2f"/></svg>
-          <strong id="timeHud">00:00.0</strong>
-        </div>
-      </div>
-
-      <!-- COMPACT 16-BIT TOP-RIGHT: PAUSE + LIVE TRACK MINIMAP -->
-      <div class="mp-hud mp-tr">
-        <button id="pauseBtn" class="mp-pause" aria-label="Pause" type="button">
-          <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="#111626"/><rect x="7" y="1" width="3" height="10" fill="#111626"/></svg>
-        </button>
-        <div class="mp-map-box">
-          <canvas id="mpMap" width="112" height="84" aria-label="Track minimap"></canvas>
-        </div>
-      </div>
-
-      <!-- COMPACT BOTTOM-LEFT: TRACK & MODE -->
-      <div class="mp-hud mp-bl">
-        <div class="mp-track-chip">
-          <span id="trackHud">COASTLINE LOOP</span>
-        </div>
-      </div>
-
-      <!-- COMPACT BOTTOM-RIGHT: SPEED / MAX / GEAR / RPM -->
-      <div class="mp-hud mp-br">
-        <div class="mp-speed-card">
-          <div class="mp-sp-top">
-            <span id="mpGear" class="mp-gear">G1</span>
-            <strong id="speedHud">0 / 188 KM/H</strong>
+      <!-- STAGE SOLO IDENTICAL HUD (Single Host View) -->
+      <div id="mpSingleHud" class="mp-single-hud">
+        <div class="s-hud s-hud-tl" aria-label="Race HUD">
+          <div class="hud-row-top">
+            <div class="hpill">
+              <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="4" fill="#ffd23f"/><rect x="3" y="5" width="2" height="2" fill="#ffd23f"/><rect x="2" y="7" width="4" height="1" fill="#ff9a2e"/></svg>
+              <span class="hlbl">POS</span><strong id="positionHud">1<sup>/1</sup></strong>
+            </div>
+            <div class="hpill">
+              <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="2" fill="#fff"/><rect x="3" y="1" width="2" height="2" fill="#1b1b2f"/><rect x="5" y="1" width="2" height="2" fill="#fff"/><rect x="1" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="3" y="3" width="2" height="2" fill="#fff"/><rect x="5" y="3" width="2" height="2" fill="#1b1b2f"/><rect x="1" y="5" width="1" height="3" fill="#ff9a2e"/></svg>
+              <span class="hlbl">LAP</span><strong id="lapHud">1/3</strong>
+            </div>
+            <div class="hpill time">
+              <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="4" height="6" fill="#7ff3ff"/><rect x="1" y="2" width="6" height="4" fill="#7ff3ff"/><rect x="3" y="2" width="2" height="3" fill="#1b1b2f"/><rect x="4" y="4" width="2" height="1" fill="#1b1b2f"/></svg>
+              <strong id="timeHud">00:00.0</strong>
+            </div>
           </div>
-          <div class="mp-rpm-bar" aria-hidden="true"><i id="mpRpmFill"></i></div>
+          <div class="hud-car-card">
+            <div class="hud-sp-block">
+              <svg class="hico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="6" height="4" fill="#35d0f0"/><rect x="2" y="3" width="4" height="2" fill="#0d1630"/><rect x="4" y="2" width="1" height="2" fill="#ffd23f"/><rect x="5" y="1" width="1" height="2" fill="#ff5a3c"/><rect x="1" y="6" width="6" height="1" fill="#35d0f0"/></svg>
+              <strong id="speedHud">0</strong><span class="hunit">KM/H</span>
+              <div class="gear-pill"><small id="mpTransTag">MAN</small><b id="mpGear">1</b></div>
+            </div>
+            <div class="hud-bars">
+              <div class="hbar"><svg class="hico-sm" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="5" width="1" height="2" fill="#35d0f0"/><rect x="3" y="3" width="1" height="4" fill="#4ddb7a"/><rect x="5" y="1" width="1" height="6" fill="#ff9a2e"/><rect x="7" y="1" width="1" height="6" fill="#ff4d4f"/></svg><span class="hlbl">RPM</span><div class="seg" id="mpRpmSeg"></div></div>
+              <div class="hbar"><svg class="hico-sm" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="2" height="1" fill="#d6e0f0"/><rect x="2" y="1" width="4" height="6" fill="#ffd23f"/><rect x="2" y="3" width="4" height="2" fill="#35d0f0"/><rect x="3" y="7" width="2" height="1" fill="#ff5a3c"/></svg><span class="hlbl">N2O</span><div class="seg" id="mpNitroSeg"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-hud s-tr">
+          <button id="pauseBtn" class="arc-pause" aria-label="Pause" type="button">
+            <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="#1b1b2f"/><rect x="7" y="1" width="3" height="10" fill="#1b1b2f"/></svg>
+          </button>
+          <div class="map-box"><canvas id="mpMap" width="96" height="76" aria-label="Track minimap"></canvas></div>
+        </div>
+        <div class="mp-hud mp-bl">
+          <div class="mp-track-chip"><span id="trackHud">GOY CITY</span></div>
+        </div>
+      </div>
+
+      <!-- SPLIT-SCREEN HUD (2–4 PLAYERS: otomatis aktif saat >=2 pemain join) -->
+      <div id="mpSplitHud" class="mp-ex-hud-grid mp-split-hud hidden" aria-label="Split-screen multiplayer HUD">
+        <div class="mp-ex-cam" id="mpSplitCam0">
+          <div class="mp-ex-tl">
+            <div class="mp-ex-pills">
+              <span class="mp-ex-pbadge" id="mpSpP0">P1</span>
+              <span class="mp-ex-pill"><em id="mpSpPos0">1</em>/4</span>
+              <span class="mp-ex-pill">LAP <em id="mpSpLap0">1</em>/3</span>
+              <span class="mp-ex-pill" id="mpSpTim0">00:00.0</span>
+            </div>
+            <div class="mp-ex-card">
+              <div class="mp-ex-sp-row">
+                <strong id="mpSpSpd0">0</strong><small>KM/H</small>
+                <span class="mp-ex-gear" id="mpSpGear0"><b>AUTO</b><em>D</em></span>
+              </div>
+              <div class="mp-ex-bar-row"><span>RPM</span><div class="mp-ex-segs" id="mpSpRpm0"></div></div>
+              <div class="mp-ex-bar-row"><span>N2O</span><div class="mp-ex-segs n2o" id="mpSpN2o0"></div></div>
+            </div>
+          </div>
+          <canvas class="mp-ex-map" id="mpSpMap0" width="64" height="44" style="position:absolute;top:4px;right:4px;width:64px;height:44px;display:block;"></canvas>
+        </div>
+        <div class="mp-ex-cam" id="mpSplitCam1">
+          <div class="mp-ex-tl">
+            <div class="mp-ex-pills">
+              <span class="mp-ex-pbadge" id="mpSpP1">P2</span>
+              <span class="mp-ex-pill"><em id="mpSpPos1">2</em>/4</span>
+              <span class="mp-ex-pill">LAP <em id="mpSpLap1">1</em>/3</span>
+              <span class="mp-ex-pill" id="mpSpTim1">00:00.0</span>
+            </div>
+            <div class="mp-ex-card">
+              <div class="mp-ex-sp-row">
+                <strong id="mpSpSpd1">0</strong><small>KM/H</small>
+                <span class="mp-ex-gear" id="mpSpGear1"><b>AUTO</b><em>D</em></span>
+              </div>
+              <div class="mp-ex-bar-row"><span>RPM</span><div class="mp-ex-segs" id="mpSpRpm1"></div></div>
+              <div class="mp-ex-bar-row"><span>N2O</span><div class="mp-ex-segs n2o" id="mpSpN2o1"></div></div>
+            </div>
+          </div>
+          <canvas class="mp-ex-map" id="mpSpMap1" width="64" height="44" style="position:absolute;top:4px;right:4px;width:64px;height:44px;display:block;"></canvas>
+        </div>
+        <div class="mp-ex-cam" id="mpSplitCam2">
+          <div class="mp-ex-tl">
+            <div class="mp-ex-pills">
+              <span class="mp-ex-pbadge" id="mpSpP2">P3</span>
+              <span class="mp-ex-pill"><em id="mpSpPos2">3</em>/4</span>
+              <span class="mp-ex-pill">LAP <em id="mpSpLap2">1</em>/3</span>
+              <span class="mp-ex-pill" id="mpSpTim2">00:00.0</span>
+            </div>
+            <div class="mp-ex-card">
+              <div class="mp-ex-sp-row">
+                <strong id="mpSpSpd2">0</strong><small>KM/H</small>
+                <span class="mp-ex-gear" id="mpSpGear2"><b>AUTO</b><em>D</em></span>
+              </div>
+              <div class="mp-ex-bar-row"><span>RPM</span><div class="mp-ex-segs" id="mpSpRpm2"></div></div>
+              <div class="mp-ex-bar-row"><span>N2O</span><div class="mp-ex-segs n2o" id="mpSpN2o2"></div></div>
+            </div>
+          </div>
+          <canvas class="mp-ex-map" id="mpSpMap2" width="64" height="44" style="position:absolute;top:4px;right:4px;width:64px;height:44px;display:block;"></canvas>
+        </div>
+        <div class="mp-ex-cam" id="mpSplitCam3">
+          <div class="mp-ex-tl">
+            <div class="mp-ex-pills">
+              <span class="mp-ex-pbadge" id="mpSpP3">P4</span>
+              <span class="mp-ex-pill"><em id="mpSpPos3">4</em>/4</span>
+              <span class="mp-ex-pill">LAP <em id="mpSpLap3">1</em>/3</span>
+              <span class="mp-ex-pill" id="mpSpTim3">00:00.0</span>
+            </div>
+            <div class="mp-ex-card">
+              <div class="mp-ex-sp-row">
+                <strong id="mpSpSpd3">0</strong><small>KM/H</small>
+                <span class="mp-ex-gear" id="mpSpGear3"><b>AUTO</b><em>D</em></span>
+              </div>
+              <div class="mp-ex-bar-row"><span>RPM</span><div class="mp-ex-segs" id="mpSpRpm3"></div></div>
+              <div class="mp-ex-bar-row"><span>N2O</span><div class="mp-ex-segs n2o" id="mpSpN2o3"></div></div>
+            </div>
+          </div>
+          <canvas class="mp-ex-map" id="mpSpMap3" width="64" height="44" style="position:absolute;top:4px;right:4px;width:64px;height:44px;display:block;"></canvas>
         </div>
       </div>
 

@@ -753,8 +753,9 @@ export class SoloScene extends IslandScene {
     this.renderer.dispose();
   }
 
-  renderSplitScreen4(carsList, dt = 0.016) {
+  renderSplitScreen(carsList, dt = 0.016) {
     if (this.disposed || !carsList?.length) return;
+    const count = Math.min(4, carsList.length);
     const w = this.canvas.clientWidth || this.canvas.width || 640;
     const h = this.canvas.clientHeight || this.canvas.height || 360;
     if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -771,18 +772,27 @@ export class SoloScene extends IslandScene {
     if (this.clouds) {
       this.clouds.forEach(c => { c.position.x += dt * 1.4; if (c.position.x > 460) c.position.x = -460; });
     }
-
     const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
-    // 2x2 split-screen quadrants: TL=P1, TR=P2, BL=P3, BR=P4
-    const rects = [
-      [0, hh, hw, hh],
-      [hw, hh, w - hw, hh],
-      [0, 0, hw, h - hh],
-      [hw, 0, w - hw, h - hh]
-    ];
+    const rects = count === 2
+      ? [
+          [0, hh, w, h - hh],       // P1: atas penuh
+          [0, 0, w, hh]             // P2: bawah penuh
+        ]
+      : count === 3
+        ? [
+            [0, hh, hw, h - hh],       // P1: kiri-atas
+            [hw, hh, w - hw, h - hh],  // P2: kanan-atas
+            [0, 0, w, hh]              // P3: bawah penuh
+          ]
+        : [
+            [0, hh, hw, h - hh],       // P1: kiri-atas
+            [hw, hh, w - hw, h - hh],  // P2: kanan-atas
+            [0, 0, hw, hh],            // P3: kiri-bawah
+            [hw, 0, w - hw, hh]        // P4: kanan-bawah
+          ];
     const r = this.renderer;
     r.setScissorTest(true);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < count; i++) {
       const p = carsList[i];
       if (!p) continue;
       const [vx, vy, vw, vh] = rects[i];
@@ -801,6 +811,10 @@ export class SoloScene extends IslandScene {
     }
     r.setScissorTest(false);
     r.setViewport(0, 0, w, h);
+  }
+
+  renderSplitScreen4(carsList, dt = 0.016) {
+    return this.renderSplitScreen(carsList, dt);
   }
 
 }

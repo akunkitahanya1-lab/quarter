@@ -1767,3 +1767,35 @@ button, input, select, textarea, h1, h2, h3, h4, p, span, b, strong, small, labe
 .mp-ex-tl {
   z-index: 4 !important;
 }
+
+/* === LIVE MULTIPLAYER SPLIT-SCREEN HUD (MATCHES STAGE SOLO) === */
+.mp-split-hud {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  pointer-events: none;
+  z-index: 6;
+}
+.mp-split-hud.hidden { display: none !important; }
+.mp-split-hud.two {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 1fr 1fr !important;
+}
+.mp-split-hud.three {
+  grid-template-columns: 1fr 1fr !important;
+  grid-template-rows: 1fr 1fr !important;
+}
+.mp-split-hud.three #mpSplitCam2 {
+  grid-column: 1 / -1 !important;
+}
+.mp-single-hud.hidden { display: none !important; }
+.mp-single-hud .s-hud-tl { z-index: 6; }
+.mp-single-hud .s-tr { z-index: 6; }
+.mp-single-hud .map-box {
+  background: rgba(8, 16, 32, 0.86);
+  border: 2px solid #35d0f0;
+  padding: 2px;
+}
+.mp-single-hud .map-box canvas { display: block; width: 96px; height: 76px; }

@@ -1,5 +1,5 @@
 import { RaceAudio } from './audio.js';
-import { TRACKS, buildTrack, locate, GRID_SLOTS, pointAt } from './solo-core.js';
+import { TRACKS, buildTrack, locate, GRID_SLOTS, pointAt, SoloRace, DIFF } from './solo-core.js';
 import { SoloScene } from './solo-scene.js';
 import { drawShowroom } from './garage-2d.js';
 import { connectRoom, makeRoomCode, makePlayerId, loadCatalog, saveResult } from './network.js';
@@ -60,8 +60,10 @@ let phase = 'lobby';
 let catalog = { tracks: DEFAULT_TRACKS.slice(), cars: CARS.map(c => ({ ...c })) };
 let scene = null;
 let mpTrack = null;
+let mpRace = null;
 let mpBots = [];
 let mpMapCache = null;
+let mpLaps = 3;
 let raf = 0;
 let lastSend = 0;
 let startAt = 0;
@@ -75,7 +77,7 @@ let useBots = true;
 let botCountCfg = 3;
 let startPosCfg = 1;
 let countdownActive = false;
-let botDiff = 'medium'; // 'easy' | 'medium' | 'hard'
+let botDiff = 'normal'; // 'easy' | 'normal' | 'hard' (same as Stage Solo DIFF)
 let trackId = 'goy-city';
 let modeId = 'grand-prix';
 let carId = 'sunray-gt';
@@ -223,8 +225,8 @@ function refreshPlayers() {
   if ($('playerCount')) $('playerCount').textContent = `${sorted.length}/${maxPlayers} PLAYER`;
   renderLobbyArenas();
   if ($('lobbySummary')) {
-    const botTxt = useBots ? `BOT: ${botDiff.toUpperCase()}` : 'TANPA BOT';
-    $('lobbySummary').textContent = `${maxPlayers} PLAYER · ${botTxt} · ${track.name.toUpperCase()}`;
+    const botTxt = useBots ? `${botCountCfg} BOT (${botDiff.toUpperCase()})` : 'TANPA BOT';
+    $('lobbySummary').textContent = `${maxPlayers}P · ${botTxt} · ${mpLaps} LAP · ${track.name.toUpperCase()}`;
   }
 
   const grid = $('mpSlotGrid');
@@ -356,10 +358,12 @@ bindSegGroup('optMaxPlayers', val => { maxPlayers = Number(val) || 4; });
 bindSegGroup('optUseBot', val => {
   useBots = val === '1';
   $('botCountGroup')?.classList.toggle('disabled', !useBots);
+  $('botDiffGroup')?.classList.toggle('disabled', !useBots);
 });
 bindSegGroup('optBotCount', val => { botCountCfg = Number(val) || 1; });
 bindSegGroup('optStartPos', val => { startPosCfg = Math.max(1, Math.min(4, Number(val) || 1)); });
-bindSegGroup('optBotDiff', val => { botDiff = val || 'medium'; });
+bindSegGroup('optBotDiff', val => { botDiff = (val === 'easy' || val === 'hard') ? val : 'normal'; });
+bindSegGroup('optLaps', val => { mpLaps = Number(val) || 3; });
 bindSegGroup('optMapGrid', val => {
   trackId = val || 'goy-city';
   if ($('trackSelect')) $('trackSelect').value = trackId;
@@ -578,22 +582,56 @@ function startRace(broadcast = true) {
   mpTrack = buildTrack({ ...trackDef, id: trackId });
   mpMapCache = buildMpMap(mpTrack);
   scene = new SoloScene($('gameCanvas'), mpTrack, trackDef.theme || 'city');
+  mpRace = new SoloRace({
+    track: mpTrack,
+    car: activeCar,
+    laps: mpLaps,
+    difficulty: botDiff,
+    traffic: useBots,
+    test: false,
+    startPos: startPosCfg
+  });
+  // Respect JUMLAH BOT from Multiplayer Setup (matching Stage Solo bot AI & physics)
+  if (!useBots) {
+    mpRace.rivals = [];
+  } else {
+    const humanCount = Math.max(1, players.size);
+    const maxBotAllowed = Math.max(0, Math.min(botCountCfg, maxPlayers - humanCount));
+    if (mpRace.rivals.length > maxBotAllowed) mpRace.rivals = mpRace.rivals.slice(0, maxBotAllowed);
+    while (mpRace.rivals.length < maxBotAllowed) {
+      const idx = mpRace.rivals.length;
+      const openSlots = GRID_SLOTS.filter(sl => sl.pos !== startPosCfg);
+      const sl = openSlots[idx] || { fOff: -7.5 - Math.ceil((idx + 1) / 2) * 3.5, lane: (idx % 2 === 0 ? -3.8 : 3.8) };
+      const f0 = ((mpTrack.N + sl.fOff) % mpTrack.N + mpTrack.N) % mpTrack.N;
+      const sp = pointAt(mpTrack, f0, sl.lane);
+      const d = DIFF[botDiff] || DIFF.normal;
+      mpRace.rivals.push({
+        id: `bot-${idx + 1}`,
+        x: sp.x, z: sp.z, yaw: sp.yaw,
+        lane: sl.lane, cum: sl.fOff, speed: 0,
+        skill: d.skill + ((idx % 3) - 1) * 0.04,
+        color: ['#3e9bd2','#e5b64a','#4ddb7a','#b79cff'][idx % 4]
+      });
+    }
+  }
+  mpBots = mpRace.rivals;
+  if ($('mpRpmSeg') && $('mpRpmSeg').children.length !== 12) $('mpRpmSeg').innerHTML = '<i></i>'.repeat(12);
+  if ($('mpNitroSeg') && $('mpNitroSeg').children.length !== 10) $('mpNitroSeg').innerHTML = '<i></i>'.repeat(10);
   try { audio.start(activeCar.engine_profile || 'sport', trackId); } catch (e) { console.warn('audio start skipped:', e); }
-  const pSlot = GRID_SLOTS[Math.max(0, Math.min(3, startPosCfg - 1))];
-  const pF0 = ((mpTrack.N + pSlot.fOff) % mpTrack.N + mpTrack.N) % mpTrack.N;
-  const pSpawn = pointAt(mpTrack, pF0, pSlot.lane);
-  car.position = { x: pSpawn.x, z: pSpawn.z };
-  car.yaw = pSpawn.yaw;
+  const p0 = mpRace.p;
+  car.position = { x: p0.x, z: p0.z };
+  car.yaw = p0.yaw;
   car.speedKmh = 0;
   car.gear = 1;
   car.rpm = 0;
   car.lap = 1;
-  car.progress = pSlot.fOff / mpTrack.N;
-  car.lastF = pF0;
-  car.cum = pSlot.fOff;
-  car.lastAngle = 0;
-  scene.placeCar('player', car.position.x, car.position.z, car.yaw, activeCar.color || '#ff6b4a', 0, activeCar);
-  spawnMpBots(activeCar);
+  scene.placeCar('player', p0.x, p0.z, p0.yaw, activeCar.color || '#ff6b4a', 0, activeCar);
+  mpRace.rivals.forEach((r, i) => {
+    const bc = catalog.cars[(i + 1) % catalog.cars.length];
+    r._carObj = bc;
+    scene.placeCar('r' + i, r.x, r.z, r.yaw, bc.color || r.color || '#35d0f0', 0, bc);
+  });
+  scene.snapCamera(p0);
   elapsed = 0;
   startAt = performance.now();
   paused = false;
@@ -604,8 +642,14 @@ function startRace(broadcast = true) {
   $('countdown').textContent = n;
   const timer = setInterval(() => {
     n--;
-    if (n <= 0) { countdownActive = false; clearInterval(timer); $('countdown').classList.add('hidden'); }
-    else $('countdown').textContent = n;
+    if (n <= 0) {
+      countdownActive = false;
+      if (mpRace) mpRace.phase = 'racing';
+      clearInterval(timer);
+      $('countdown').classList.add('hidden');
+    } else {
+      $('countdown').textContent = n;
+    }
   }, 800);
   cancelAnimationFrame(raf);
   loop();
@@ -660,115 +704,186 @@ function drawMpMinimap(activeCar) {
   g.restore();
 }
 
+function setMpSeg(el, n) {
+  if (!el) return;
+  for (let i = 0; i < el.children.length; i++) el.children[i].classList.toggle('on', i < n);
+}
+
+function drawMpSplitMap(idx, list) {
+  const cv = $('mpSpMap' + idx);
+  if (!cv || !mpMapCache) return;
+  const g = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  g.clearRect(0, 0, w, h);
+  g.drawImage(mpMapCache.c, 0, 0, w, h);
+  const sx = w / mpMapCache.c.width, sy = h / mpMapCache.c.height;
+  (mpRace?.rivals || []).forEach(r => {
+    const q = mpMapCache.P([r.x, r.z]);
+    g.fillStyle = '#35d0f0';
+    g.fillRect(q[0] * sx - 2, q[1] * sy - 2, 4, 4);
+  });
+  list.forEach((p, j) => {
+    const q = mpMapCache.P([p.x, p.z]);
+    g.fillStyle = p.color || '#ffd23f';
+    g.strokeStyle = j === idx ? '#fff' : '#070b18';
+    g.lineWidth = j === idx ? 1.4 : 0.8;
+    g.beginPath();
+    g.arc(q[0] * sx, q[1] * sy, j === idx ? 3.2 : 2.2, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  });
+}
+
 function loop(now = performance.now()) {
-  if (!scene || finished) return;
-  const dt = Math.min(0.04, (now - (loop.last || now)) / 1000);
+  if (!scene || !mpRace || finished) return;
+  const dt = Math.min(0.04, Math.max(0.001, (now - (loop.last || now)) / 1000));
   loop.last = now;
   const activeCar = getCarById(carId);
-  const topSpeedKmh = activeCar.top_speed;
   const isMan = isManualCar(activeCar);
 
-  if (!paused && !countdownActive) {
-    const maxEff = topSpeedKmh * (input.nitro ? 1.12 : 1.0);
-    const accelRate = 28 + (activeCar.acceleration || 8) * 3.8;
-    const brakeRate = 120 + (activeCar.handling || 8) * 8;
-    if (isMan) {
-      if (input.shift === 1) { car.gear = Math.min(6, car.gear + 1); input.shift = 0; }
-      if (input.shift === -1) { car.gear = Math.max(1, car.gear - 1); input.shift = 0; }
-      const gearCap = (topSpeedKmh / 6) * car.gear;
-      const clutchMul = input.clutch ? 0.12 : 1;
-      if (input.throttle) car.speedKmh += accelRate * clutchMul * dt;
-      car.speedKmh -= (input.brake ? brakeRate : 22) * dt;
-      car.speedKmh = Math.max(0, Math.min(Math.min(maxEff, gearCap * (input.nitro ? 1.12 : 1)), car.speedKmh));
-    } else {
-      if (input.throttle) car.speedKmh += accelRate * dt;
-      car.speedKmh -= (input.brake ? brakeRate : 20) * dt;
-      car.speedKmh = Math.max(0, Math.min(maxEff, car.speedKmh));
-      car.gear = Math.max(1, Math.min(6, Math.ceil((car.speedKmh / topSpeedKmh) * 6)));
+  if (!paused) {
+    if (isMan && !countdownActive) {
+      if (input.shift === 1) { mpRace.shiftUp(!!input.clutch); input.shift = 0; }
+      if (input.shift === -1) { mpRace.shiftDown(!!input.clutch); input.shift = 0; }
     }
-    car.rpm = Math.min(1, (car.speedKmh % (topSpeedKmh / 6 + 0.1)) / (topSpeedKmh / 6 + 0.1) * 0.8 + (car.speedKmh / topSpeedKmh) * 0.25);
-
-    const speedNorm = car.speedKmh / 4.2;
-    const turn = (0.75 + speedNorm / 65) * input.steer * (input.drift ? 1.6 : 1);
-    car.yaw -= turn * dt;
-    car.position.x += Math.sin(car.yaw) * speedNorm * dt * 0.55;
-    car.position.z += Math.cos(car.yaw) * speedNorm * dt * 0.55;
-
-    if (mpTrack) {
-      const L = locate(mpTrack, car.position.x, car.position.z, Math.floor(car.lastF || 0));
-      const lim = mpTrack.hw + 7;
-      if (Math.abs(L.d) > mpTrack.hw) car.speedKmh *= 0.996;
-      if (Math.abs(L.d) > lim) {
-        const over = L.d - Math.sign(L.d) * lim;
-        car.position.x -= L.rx * over;
-        car.position.z -= L.rz * over;
-        car.speedKmh *= 0.985;
-      }
-      let df = L.f - (car.lastF || 0);
-      if (df > mpTrack.N / 2) df -= mpTrack.N;
-      if (df < -mpTrack.N / 2) df += mpTrack.N;
-      car.lastF = L.f;
-      car.cum = (car.cum || 0) + df;
-      car.progress = car.cum / mpTrack.N;
-      if (car.progress >= car.lap) {
-        car.lap++;
-      }
-      scene?.placeCar('player', car.position.x, car.position.z, car.yaw, activeCar.color || '#ff6b4a', input.drift ? -0.1 : 0, activeCar);
-      stepMpBots(dt, true);
-    }
-    if (car.lap > 3 && !finished) {
-      if (car.lap > 3) finishRace();
-    }
-    elapsed = now - startAt;
+    mpRace.step(dt, {
+      steer: input.steer,
+      throttle: input.throttle,
+      brake: input.brake,
+      drift: !!input.drift,
+      nitro: !!input.nitro,
+      clutch: !!input.clutch
+    });
+    if (!countdownActive) elapsed = now - startAt;
   }
 
-  if (typeof scene.frame === 'function') {
-    const _spdMs = car.speedKmh / 3.6;
-    scene.frame({
-      x: car.position.x,
-      z: car.position.z,
-      yaw: car.yaw,
-      speed: _spdMs,
-      vx: Math.sin(car.yaw) * _spdMs,
-      vz: Math.cos(car.yaw) * _spdMs,
-      drifting: !!input.drift,
-      nitroOn: !!input.nitro,
-      offroad: false,
-      steer: input.steer
-    }, paused ? 0 : dt, topSpeedKmh / 3.6);
+  const p = mpRace.p;
+  car.position.x = p.x;
+  car.position.z = p.z;
+  car.yaw = p.yaw;
+  car.speedKmh = p.speed * 3.6;
+  car.gear = p.gear;
+  car.rpm = p.rpm;
+  car.lap = Math.min(mpLaps, (p.lapsDone || 0) + 1);
+
+  scene.placeCar('player', p.x, p.z, p.yaw, activeCar.color || '#ff6b4a', -p.slip * 0.25, activeCar);
+  scene.setNitro(!!p.nitroOn);
+  mpRace.rivals.forEach((r, i) => {
+    const bc = r._carObj || catalog.cars[(i + 1) % catalog.cars.length];
+    scene.placeCar('r' + i, r.x, r.z, r.yaw, bc.color || r.color || '#35d0f0', 0, bc);
+  });
+
+  // Sync other connected phones (2..4 players)
+  const remoteHumans = Array.from(players.values())
+    .filter(pl => pl.id !== captainId && pl.x !== undefined)
+    .sort((a, b) => (a.slot || 9) - (b.slot || 9));
+  remoteHumans.forEach(pl => {
+    const rc = getCarById(pl.carId || carId);
+    scene.placeCar('pl_' + pl.id, pl.x, pl.z, pl.yaw || 0, rc.color || '#35d0f0', 0, rc);
+  });
+
+  const viewPlayers = [
+    {
+      id: 'player', slot: 1, x: p.x, z: p.z, yaw: p.yaw, speedKmh: car.speedKmh,
+      gear: p.gear, rpm: p.rpm, nitro: (p.nitro || 0) / 100, lap: car.lap,
+      isMan, color: activeCar.color || '#ff6b4a', topSpeed: activeCar.top_speed || 188,
+      cum: p.cum || 0
+    },
+    ...remoteHumans.slice(0, 3).map((pl, idx) => {
+      const rc = getCarById(pl.carId || carId);
+      return {
+        id: 'pl_' + pl.id, slot: pl.slot || (idx + 2),
+        x: pl.x, z: pl.z, yaw: pl.yaw || 0,
+        speedKmh: pl.speedKmh ?? ((pl.speed || 0) * 4.2),
+        gear: pl.gear || 1, rpm: pl.rpm || 0, nitro: 0.8,
+        lap: pl.lap || 1, isMan: isManualCar(rc),
+        color: rc.color || '#35d0f0', topSpeed: rc.top_speed || 188,
+        cum: (pl.lap || 1) * mpTrack.N
+      };
+    })
+  ];
+
+  const isSplit = viewPlayers.length >= 2 && typeof scene.renderSplitScreen === 'function';
+  $('mpSingleHud')?.classList.toggle('hidden', isSplit);
+  const splitEl = $('mpSplitHud');
+  if (splitEl) {
+    splitEl.classList.toggle('hidden', !isSplit);
+    splitEl.classList.toggle('two', viewPlayers.length === 2);
+    splitEl.classList.toggle('three', viewPlayers.length === 3);
   }
-  else scene.render({ ...car, speed: car.speedKmh / 4.2, color: activeCar.color, carId: activeCar.id }, players);
-  try { audio.update({ rpm: Math.min(1.08, (car.speedKmh / Math.max(80, topSpeedKmh)) + (input.throttle ? 0.14 : 0)), throttle: input.throttle, braking: !!input.brake, drifting: !!input.drift, speed: car.speedKmh, paused }); } catch {}
-  drawMpMinimap(activeCar);
-  if ($('mpGear')) $('mpGear').textContent = isMan ? `G${car.gear}` : 'D';
-  if ($('mpRpmFill')) $('mpRpmFill').style.width = `${Math.round(car.rpm * 100)}%`;
-  $('speedHud').textContent = `${Math.round(car.speedKmh)} / ${topSpeedKmh} KM/H`;
-  $('lapHud').textContent = Math.min(car.lap, 3) + '/3';
-  $('timeHud').textContent = formatTime(elapsed);
-  const totalRacers = 1 + mpBots.length + Math.max(0, players.size - 1);
-  const aheadBots = mpBots.filter(b => b.cum > (car.cum || 0)).length;
-  $('positionHud').innerHTML = `${1 + aheadBots}<sup>/${Math.max(1, totalRacers)}</sup>`;
+
+  const tStr = formatTime(elapsed);
+  if (isSplit) {
+    scene.renderSplitScreen(viewPlayers, paused ? 0 : dt);
+    for (let i = 0; i < 4; i++) {
+      const camEl = $('mpSplitCam' + i);
+      if (camEl) camEl.style.display = i < viewPlayers.length ? '' : 'none';
+      const vp = viewPlayers[i];
+      if (!vp) continue;
+      if ($('mpSpP' + i)) {
+        $('mpSpP' + i).textContent = `P${vp.slot}`;
+        $('mpSpP' + i).style.background = vp.color;
+      }
+      const ahead = mpRace.rivals.filter(r => r.cum > vp.cum).length + viewPlayers.filter(o => o.id !== vp.id && o.cum > vp.cum).length;
+      if ($('mpSpPos' + i)) $('mpSpPos' + i).textContent = String(1 + ahead);
+      if ($('mpSpLap' + i)) $('mpSpLap' + i).textContent = String(Math.min(mpLaps, vp.lap));
+      if ($('mpSpTim' + i)) $('mpSpTim' + i).textContent = tStr;
+      if ($('mpSpSpd' + i)) $('mpSpSpd' + i).textContent = String(Math.round(vp.speedKmh));
+      if ($('mpSpGear' + i)) $('mpSpGear' + i).innerHTML = vp.isMan ? `<b>MAN</b><em>${vp.gear}</em>` : `<b>AUTO</b><em>D</em>`;
+      fillExSegs($('mpSpRpm' + i), vp.rpm, true);
+      fillExSegs($('mpSpN2o' + i), vp.nitro, false);
+      drawMpSplitMap(i, viewPlayers);
+    }
+  } else {
+    scene.frame(p, paused ? 0 : dt, mpRace.car.vmax);
+    drawMpMinimap(activeCar);
+    if ($('mpTransTag')) $('mpTransTag').textContent = isMan ? 'MAN' : 'AUTO';
+    if ($('mpGear')) $('mpGear').textContent = isMan ? String(p.gear) : 'D';
+    setMpSeg($('mpRpmSeg'), Math.round((p.rpm || 0) * 12));
+    setMpSeg($('mpNitroSeg'), Math.round(((p.nitro || 0) / 100) * 10));
+    $('speedHud').textContent = String(Math.round(car.speedKmh));
+    $('lapHud').textContent = `${car.lap}/${mpLaps}`;
+    $('timeHud').textContent = tStr;
+    const totalRacers = 1 + mpRace.rivals.length + remoteHumans.length;
+    const rank = typeof mpRace.rank === 'function' ? mpRace.rank() : (1 + mpRace.rivals.filter(r => r.cum > p.cum).length);
+    $('positionHud').innerHTML = `${rank}<sup>/${totalRacers}</sup>`;
+  }
+
+  try {
+    audio.update({
+      rpm: p.rpm,
+      throttle: input.throttle,
+      braking: !!input.brake,
+      drifting: !!p.drifting,
+      speed: p.speed,
+      paused
+    });
+  } catch {}
+
+  if (mpRace.phase === 'finished' && !finished) {
+    finishRace();
+    return;
+  }
 
   if (net && now - lastSend > 100) {
     lastSend = now;
     net.send('player-state', {
       id: hostId,
       name: 'HOST',
-      x: car.position.x,
-      z: car.position.z,
-      yaw: car.yaw,
+      x: p.x,
+      z: p.z,
+      yaw: p.yaw,
       color: 0xe85b45,
-      speed: car.speedKmh / 4.2,
+      speed: p.speed,
       speedKmh: Math.round(car.speedKmh),
-      topSpeed: topSpeedKmh,
+      topSpeed: activeCar.top_speed,
       carId: activeCar.id,
       carName: activeCar.name,
       transmission: activeCar.transmission,
-      gear: car.gear,
-      rpm: car.rpm,
+      gear: p.gear,
+      rpm: p.rpm,
       lap: car.lap
     });
-    players.forEach(p => { if (p.x !== undefined) scene.updateCar(p.id, p.x, p.z, p.yaw, p.color); });
   }
   raf = requestAnimationFrame(loop);
 }

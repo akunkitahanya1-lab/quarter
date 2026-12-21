@@ -57,7 +57,7 @@ const SEED_CARS = CARS.map(c => ({ ...c }));
 const SEED_TRACKS=[{id:'goy-city',name:'Goy City',laps:3,difficulty:'normal'},{id:'coastline-loop',name:'Coastline Loop',laps:3,difficulty:'easy'},{id:'volcano-drift',name:'Volcano Drift',laps:3,difficulty:'hard'},{id:'coral-harbor',name:'Coral Harbor',laps:3,difficulty:'normal'},{id:'palm-sprint',name:'Palm Sprint',laps:3,difficulty:'easy'}];
 const st={cars:SEED_CARS,tracks:SEED_TRACKS,car:'sunray-gt',track:'goy-city',gi:0};
 let net=null;
-try{net=await import('./network.js');const cat=await net.loadCatalog();if(cat.cars?.length)st.cars=mergeCarCatalog(cat.cars);if(cat.tracks?.length)st.tracks=cat.tracks;}catch(e){console.warn('Menu catalog fallback:',e);}
+try{net=await import('./network.js');const cat=await net.loadCatalog();if(cat.cars?.length)st.cars=mergeCarCatalog(cat.cars);/* keep all 5 SEED_TRACKS including Goy City, Coral Harbor, Palm Sprint */}catch(e){console.warn('Menu catalog fallback:',e);}
 const curCar=()=>st.cars.find(c=>c.id===st.car)||st.cars[0];
 const curTrack=()=>st.tracks.find(t=>t.id===st.track)||st.tracks[0];
 

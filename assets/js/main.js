@@ -817,7 +817,7 @@ function loop(now = performance.now()) {
   const viewPlayers = entries.map((entry, idx) => {
     const p = entry.race.p;
     const isMan = isManualCar(entry.carObj);
-    scene.placeCar(idx === 0 ? 'player' : ('pl_' + entry.id), p.x, p.z, p.yaw, entry.color, -p.slip * 0.25, entry.carObj);
+    scene.placeCar(idx === 0 ? 'player' : ('pl_' + entry.id), p.x, p.z, p.yaw, entry.color, Math.max(-0.14, Math.min(0.14, -(p.slip || 0) * 0.012)), entry.carObj);
     if (idx === 0) scene.setNitro(!!p.nitroOn);
     return {
       id: entry.id,
@@ -959,12 +959,24 @@ $('backMenuBtn').onclick = () => { net?.close(); show('menuScreen'); };
 $('startRaceBtn').onclick = () => startRace(true);
 $('pauseBtn').onclick = () => { audio.update({ paused: true }); paused = true; phase = 'paused'; $('pauseOverlay').classList.remove('hidden'); net?.send('race-pause', { paused: true }); broadcastLobby(); };
 $('resumeBtn').onclick = () => { paused = false; phase = 'racing'; $('pauseOverlay').classList.add('hidden'); net?.send('race-pause', { paused: false }); broadcastLobby(); };
-$('exitRaceBtn').onclick = () => { audio.stop(); cancelAnimationFrame(raf); scene?.dispose(); scene = null; phase = 'lobby'; show('lobbyScreen'); broadcastLobby(); };
+$('restartRaceBtn')?.addEventListener('click', () => { audio.stop(); cancelAnimationFrame(raf); $('pauseOverlay').classList.add('hidden'); paused = false; startRace(true); });
+$('exitRaceBtn').onclick = () => { audio.stop(); cancelAnimationFrame(raf); scene?.dispose(); scene = null; mpRaces.clear(); phase = 'lobby'; show('lobbyScreen'); broadcastLobby(); };
+$('menuExitBtn')?.addEventListener('click', () => { audio.stop(); cancelAnimationFrame(raf); scene?.dispose(); scene = null; mpRaces.clear(); net?.close(); phase = 'menu'; show('menuScreen'); });
 $('returnLobbyBtn').onclick = () => { audio.stop(); scene?.dispose(); scene = null; phase = 'lobby'; show('lobbyScreen'); broadcastLobby(); };
 $('copyUrlBtn').onclick = () => navigator.clipboard?.writeText($('controllerUrl').textContent);
 
 // Keyboard Enter creates room on Setup screen + driving keys in race
 window.addEventListener('keydown', e => {
+  if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && !$('gameScreen')?.classList.contains('hidden') && !finished) {
+    e.preventDefault();
+    paused = !paused;
+    phase = paused ? 'paused' : 'racing';
+    $('pauseOverlay')?.classList.toggle('hidden', !paused);
+    try { audio.update({ paused }); } catch {}
+    net?.send('race-pause', { paused });
+    broadcastLobby();
+    return;
+  }
   if (e.key === 'Enter' && !$('mpSetupScreen')?.classList.contains('hidden')) {
     e.preventDefault();
     createRoom();

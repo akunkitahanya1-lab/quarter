@@ -670,7 +670,7 @@ export class SoloScene extends IslandScene {
         c.userData.flame = fg;
       }
     }
-    c.position.set(x, -0.08, z);
+    c.position.set(x, -0.06, z);
     c.rotation.set(0, yaw, roll, 'YXZ');
     return c;
   }

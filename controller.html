@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f13">
+  <title>Island Racing Controller</title>
+  <link rel="stylesheet" href="assets/css/controller.css">
+</head>
+<body>
+  <main id="controllerApp">
+    <!-- JOIN SCREEN -->
+    <section id="joinScreen" class="join-screen">
+      <div class="join-card">
+        <div class="controller-brand">
+          <svg class="brand-emblem" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="8" fill="#181d26" stroke="#3a4354" stroke-width="2"/>
+            <path d="M9 24 L15 11 L21 11 L15 24 Z" fill="#ff5a3c"/>
+            <path d="M18 24 L24 11 L28 11 L22 24 Z" fill="#e6edf5"/>
+          </svg>
+          <div>ISLAND <b>RACING</b><small>4 PLAYER + 1 HOST COCKPIT</small></div>
+        </div>
+        <form id="joinForm">
+          <label for="roomInput">ROOM CODE</label>
+          <input id="roomInput" maxlength="6" autocomplete="off" placeholder="ABC123" required>
+          <label for="nameInput">RACER NAME</label>
+          <input id="nameInput" maxlength="16" placeholder="RACER 01" required>
+          <button class="join-btn" type="submit">CONNECT</button>
+        </form>
+        <p id="joinStatus">Masukkan kode 6 digit dari layar Host (maks. 4 player + 1 host).</p>
+      </div>
+    </section>
+
+    <!-- CONTROL COCKPIT SCREEN -->
+    <section id="controlScreen" class="control-screen hidden">
+      <!-- TOP BAR: Slot/Captain + Per-Car /KM/H Readout + Utility Icons -->
+      <header class="cockpit-top">
+        <div class="brand-mini">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <div>
+            <div class="brand-line">
+              <b id="slotBadge" class="slot-badge">P1/4</b>
+              <span id="captainBadge" class="captain-badge hidden" title="Kapten Room" aria-label="Kapten">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 18 L5 7 L9.5 12 L12 5 L14.5 12 L19 7 L21 18 Z" fill="currentColor" stroke="#111" stroke-width="1" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="car-pill" id="carPill">
+                <i id="carColorDot" class="car-dot"></i>
+                <em id="carNameLabel">SUNRAY GT</em>
+              </span>
+            </div>
+            <small id="connectedLabel">CONNECTED · RACER 01</small>
+          </div>
+        </div>
+
+        <div class="controller-readout" aria-live="polite">
+          <span id="gearReadout" class="gear-chip">G1</span>
+          <div class="speed-stack">
+            <div class="speed-nums">
+              <strong id="speedReadout">000</strong>
+              <span class="speed-max">/ <b id="speedMaxReadout">188</b></span>
+              <small>KM/H</small>
+            </div>
+            <div class="speed-bar" aria-hidden="true"><i id="speedBarFill"></i></div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="pauseRemote" class="icon-sq" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/>
+              <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>
+            </svg>
+          </button>
+          <button id="disconnectBtn" class="icon-sq exit" type="button" aria-label="Exit">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3M16 16l4-4-4-4M20 12H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN COCKPIT CONTROLS -->
+      <div class="control-layout">
+        <!-- LEFT ZONE: 3-Way Mode Toggle (Wheel / Arrows / D-Pad) -->
+        <div class="steer-zone">
+          <div class="steer-toolbar">
+            <div class="mode-toggle-group" role="tablist" aria-label="Control mode">
+              <button id="modeWheelBtn" class="mt-btn active" type="button" aria-label="Steering wheel mode" title="GT Steering Wheel">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.1"/>
+                  <circle cx="12" cy="12" r="2.1" fill="currentColor"/>
+                  <path d="M4.5 12h5.2M14.3 12h5.2M12 14.2V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button id="modeArrowsBtn" class="mt-btn" type="button" aria-label="Arrow steering mode" title="Left / Right Arrows">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9.5 7L4.5 12l5 5M14.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button id="modeDpadBtn" class="mt-btn" type="button" aria-label="D-Pad menu & car selector" title="D-Pad / Pilih Mobil">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE 1: PREMIUM CARBON & TITANIUM FLAT-BOTTOM GT STEERING WHEEL -->
+          <div id="steerWheelWrap" class="steer-wheel-wrap">
+            <div class="steer-wheel" id="steerWheel" role="slider" aria-label="Steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+              <svg class="gt-wheel-svg" viewBox="0 0 220 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rimMetal" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#3c4352"/>
+                    <stop offset="50%" stop-color="#1e222b"/>
+                    <stop offset="100%" stop-color="#0e1015"/>
+                  </linearGradient>
+                  <linearGradient id="spokeGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8b95a8"/>
+                    <stop offset="45%" stop-color="#4e5666"/>
+                    <stop offset="100%" stop-color="#282d38"/>
+                  </linearGradient>
+                  <linearGradient id="hubGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2e3440"/>
+                    <stop offset="100%" stop-color="#12151b"/>
+                  </linearGradient>
+                  <radialGradient id="hubGlow" cx="50%" cy="35%" r="60%">
+                    <stop offset="0%" stop-color="#495264" stop-opacity="0.55"/>
+                    <stop offset="100%" stop-color="#111318" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <path d="M 52 184 A 90 90 0 1 1 168 184 Q 145 196 110 196 Q 75 196 52 184 Z"
+                      fill="none" stroke="#08090c" stroke-width="28" stroke-linejoin="round"/>
+                <path d="M 52 184 A 90 90 0 1 1 168 184 Q 145 196 110 196 Q 75 196 52 184 Z"
+                      fill="none" stroke="url(#rimMetal)" stroke-width="22" stroke-linejoin="round"/>
+                <path d="M 54 180 A 86 86 0 1 1 166 180"
+                      fill="none" stroke="#596275" stroke-width="2" stroke-opacity="0.55"/>
+                <path d="M 58 176 A 80 80 0 1 1 162 176"
+                      fill="none" stroke="#ff5a3c" stroke-width="1.6" stroke-dasharray="4 6" stroke-opacity="0.65"/>
+                <path d="M 24 88 A 90 90 0 0 0 24 134" fill="none" stroke="#11141a" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 196 88 A 90 90 0 0 1 196 134" fill="none" stroke="#11141a" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 26 92 A 88 88 0 0 0 26 130" fill="none" stroke="#3c4352" stroke-width="2" stroke-dasharray="2 4"/>
+                <path d="M 194 92 A 88 88 0 0 1 194 130" fill="none" stroke="#3c4352" stroke-width="2" stroke-dasharray="2 4"/>
+                <rect x="103" y="8" width="14" height="23" rx="3" fill="#ff5a3c"/>
+                <rect x="105" y="10" width="10" height="5" rx="1.5" fill="#ff9d8a" opacity="0.8"/>
+                <rect x="77" y="34" width="66" height="8" rx="4" fill="#0d0f13" stroke="#343b49" stroke-width="1"/>
+                <circle cx="86" cy="38" r="2.2" fill="#3ee080"/>
+                <circle cx="96" cy="38" r="2.2" fill="#3ee080"/>
+                <circle cx="106" cy="38" r="2.2" fill="#f5c542"/>
+                <circle cx="116" cy="38" r="2.2" fill="#f5c542"/>
+                <circle cx="126" cy="38" r="2.2" fill="#ff5a3c"/>
+                <circle cx="136" cy="38" r="2.2" fill="#ff5a3c"/>
+                <path d="M 28 102 L 82 104 L 82 126 L 34 128 Z" fill="url(#spokeGrad)" stroke="#13161d" stroke-width="2"/>
+                <line x1="36" y1="108" x2="76" y2="109" stroke="#cfd8e8" stroke-width="1.2" opacity="0.45"/>
+                <path d="M 192 102 L 138 104 L 138 126 L 186 128 Z" fill="url(#spokeGrad)" stroke="#13161d" stroke-width="2"/>
+                <line x1="184" y1="108" x2="144" y2="109" stroke="#cfd8e8" stroke-width="1.2" opacity="0.45"/>
+                <path d="M 90 132 L 130 132 L 138 190 L 82 190 Z" fill="url(#spokeGrad)" stroke="#13161d" stroke-width="2"/>
+                <path d="M 101 146 L 119 146 L 122 182 L 98 182 Z" fill="#12151b" stroke="#2c3240" stroke-width="1.5"/>
+                <circle cx="52" cy="115" r="4.5" fill="#161920" stroke="#646f85" stroke-width="1"/>
+                <circle cx="66" cy="115" r="3.5" fill="#ff5a3c"/>
+                <circle cx="168" cy="115" r="4.5" fill="#161920" stroke="#646f85" stroke-width="1"/>
+                <circle cx="154" cy="115" r="3.5" fill="#35d0f0"/>
+                <polygon points="110,78 142,92 142,126 124,142 96,142 78,126 78,92" fill="#0b0d11" stroke="#3c4352" stroke-width="2.5"/>
+                <polygon points="110,83 137,95 137,123 121,137 99,137 83,123 83,95" fill="url(#hubGrad)"/>
+                <polygon points="110,83 137,95 137,123 121,137 99,137 83,123 83,95" fill="url(#hubGlow)"/>
+                <circle cx="110" cy="111" r="15" fill="#11141a" stroke="#5c677d" stroke-width="1.8"/>
+                <path d="M101 118 L106 104 L111 104 L106 118 Z" fill="#ff5a3c"/>
+                <path d="M111 118 L116 104 L120 104 L115 118 Z" fill="#e6edf5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- MODE 2: LEFT / RIGHT ARROW ANALOG BUTTONS (no text) -->
+          <div id="steerArrows" class="steer-arrows hidden">
+            <button id="steerLeftBtn" class="arrow-pad left" type="button" aria-label="Steer left">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M39 14 L20 32 L39 50" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M47 21 L35 32 L47 43" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+              </svg>
+            </button>
+            <button id="steerRightBtn" class="arrow-pad right" type="button" aria-label="Steer right">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M25 14 L44 32 L25 50" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M17 21 L29 32 L17 43" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- MODE 3: ANALOG 4-WAY D-PAD (for selecting car, arena, mode & menu navigation) -->
+          <div id="steerDpad" class="dpad-wrap hidden">
+            <div class="dpad-shell" role="group" aria-label="Analog D-Pad">
+              <button id="dpadUp" class="dp-btn dp-up" type="button" aria-label="Up">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="dpadLeft" class="dp-btn dp-left" type="button" aria-label="Left">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="dpadOk" class="dp-btn dp-ok" type="button" aria-label="Confirm / OK">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>
+              </button>
+              <button id="dpadRight" class="dp-btn dp-right" type="button" aria-label="Right">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="dpadDown" class="dp-btn dp-down" type="button" aria-label="Down">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT ZONE: Driving Controls OR Lobby Captain Selector (in D-Pad mode) -->
+        <div class="right-zone">
+          <!-- DRIVING PANEL (Wheel / Arrows mode) -->
+          <div id="drivePanel" class="drive-panel">
+            <div class="top-sq-row">
+              <button id="driftBtn" class="sq-btn drift" type="button" aria-label="Drift">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M8 38 C16 32, 22 24, 24 14" fill="none" stroke="#9f86ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 3"/>
+                  <path d="M15 40 C24 34, 29 25, 31 15" fill="none" stroke="#c8bcff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 3"/>
+                  <g transform="translate(26,18) rotate(-26)">
+                    <rect x="-10" y="-6" width="20" height="12" rx="3" fill="#e6edf5"/>
+                    <rect x="-6" y="-4" width="9" height="8" rx="1.5" fill="#181c24"/>
+                    <rect x="7" y="-5" width="3" height="2.5" rx="0.5" fill="#ffd23f"/>
+                    <rect x="7" y="2.5" width="3" height="2.5" rx="0.5" fill="#ffd23f"/>
+                  </g>
+                </svg>
+              </button>
+
+              <button id="nitroBtn" class="sq-btn boost" type="button" aria-label="Boost nitro">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <g transform="translate(24,22) rotate(24)">
+                    <rect x="-3" y="-16" width="6" height="4" rx="1" fill="#d0dae8"/>
+                    <rect x="-5" y="-12" width="10" height="3" rx="1" fill="#3a4352"/>
+                    <rect x="-7" y="-9" width="14" height="20" rx="5" fill="#ff9f1c" stroke="#11141a" stroke-width="2"/>
+                    <rect x="-4" y="-6" width="3" height="14" rx="1.5" fill="#ffe17d" opacity="0.85"/>
+                    <rect x="-6" y="0" width="12" height="4.5" fill="#11141a"/>
+                    <rect x="-3.5" y="1.4" width="7" height="1.7" fill="#35d0f0"/>
+                  </g>
+                  <path d="M16 33 L11 42 L20 37 L19 44 L25 36" fill="#ffd23f" stroke="#ff5a3c" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <div id="shiftRow" class="shifter-pair hidden">
+                <button id="gearDownBtn" class="sq-btn gear" type="button" aria-label="Gear down">
+                  <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <path d="M10 14 V26 M16 14 V26 M10 20 H16" fill="none" stroke="#8996ad" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="13" cy="26" r="3" fill="#ff9f1c"/>
+                    <path d="M23 15 L29 22 L35 15" fill="none" stroke="#e6edf5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M23 23 L29 30 L35 23" fill="none" stroke="#ff9f1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button id="gearUpBtn" class="sq-btn gear" type="button" aria-label="Gear up">
+                  <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <path d="M10 14 V26 M16 14 V26 M10 20 H16" fill="none" stroke="#8996ad" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="13" cy="14" r="3" fill="#3ee080"/>
+                    <path d="M23 25 L29 18 L35 25" fill="none" stroke="#e6edf5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M23 17 L29 10 L35 17" fill="none" stroke="#3ee080" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="pedal-bank">
+              <button id="clutchBtn" class="pedal-svg-btn clutch hidden" type="button" aria-label="Clutch pedal">
+                <svg viewBox="0 0 88 156" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="armSteel" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#4e586a"/>
+                      <stop offset="50%" stop-color="#8b96ab"/>
+                      <stop offset="100%" stop-color="#303642"/>
+                    </linearGradient>
+                    <linearGradient id="clutchPlate" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#4a5568"/>
+                      <stop offset="50%" stop-color="#28303d"/>
+                      <stop offset="100%" stop-color="#141820"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M39 6 L49 6 L48 56 L40 56 Z" fill="url(#armSteel)" stroke="#0d1015" stroke-width="2"/>
+                  <circle cx="44" cy="16" r="3" fill="#181c24"/>
+                  <rect x="16" y="44" width="56" height="98" rx="12" fill="url(#clutchPlate)" stroke="#0a0c10" stroke-width="3"/>
+                  <rect x="20" y="48" width="48" height="90" rx="9" fill="none" stroke="#35d0f0" stroke-width="1.8" opacity="0.65"/>
+                  <rect x="27" y="59" width="34" height="11" rx="5" fill="#11151d" stroke="#35d0f0" stroke-width="1"/>
+                  <rect x="27" y="79" width="34" height="11" rx="5" fill="#11151d" stroke="#35d0f0" stroke-width="1"/>
+                  <rect x="27" y="99" width="34" height="11" rx="5" fill="#11151d" stroke="#35d0f0" stroke-width="1"/>
+                  <rect x="27" y="119" width="34" height="10" rx="5" fill="#11151d" stroke="#35d0f0" stroke-width="1"/>
+                </svg>
+              </button>
+
+              <button id="brakeBtn" class="pedal-svg-btn brake" type="button" aria-label="Brake pedal">
+                <svg viewBox="0 0 112 156" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="brakePlate" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#4e4042"/>
+                      <stop offset="50%" stop-color="#2c2426"/>
+                      <stop offset="100%" stop-color="#171214"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M48 6 L64 6 L62 56 L50 56 Z" fill="url(#armSteel)" stroke="#0d1015" stroke-width="2"/>
+                  <circle cx="56" cy="18" r="3.5" fill="#181c24"/>
+                  <rect x="12" y="46" width="88" height="94" rx="14" fill="url(#brakePlate)" stroke="#0a0c10" stroke-width="3"/>
+                  <rect x="17" y="51" width="78" height="84" rx="10" fill="none" stroke="#ff5a3c" stroke-width="2" opacity="0.72"/>
+                  <rect x="25" y="61" width="62" height="12" rx="6" fill="#111318" stroke="#ff6b4a" stroke-width="1"/>
+                  <rect x="25" y="84" width="62" height="12" rx="6" fill="#111318" stroke="#ff6b4a" stroke-width="1"/>
+                  <rect x="25" y="107" width="62" height="12" rx="6" fill="#111318" stroke="#ff6b4a" stroke-width="1"/>
+                  <circle cx="29" cy="126" r="2.5" fill="#9ca6b8"/>
+                  <circle cx="83" cy="126" r="2.5" fill="#9ca6b8"/>
+                </svg>
+              </button>
+
+              <button id="gasBtn" class="pedal-svg-btn gas" type="button" aria-label="Throttle gas pedal">
+                <svg viewBox="0 0 92 172" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="gasPlate" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#3c4c47"/>
+                      <stop offset="50%" stop-color="#222d29"/>
+                      <stop offset="100%" stop-color="#111715"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M40 4 L52 4 L51 36 L41 36 Z" fill="url(#armSteel)" stroke="#0d1015" stroke-width="2"/>
+                  <path d="M22 28 Q22 20 30 20 L62 20 Q70 20 70 28 L76 146 Q76 156 66 156 L26 156 Q16 156 16 146 Z"
+                        fill="url(#gasPlate)" stroke="#0a0c10" stroke-width="3"/>
+                  <path d="M26 32 Q26 26 32 26 L60 26 Q66 26 66 32 L71 143 Q71 150 64 150 L28 150 Q21 150 21 143 Z"
+                        fill="none" stroke="#3ee080" stroke-width="2" opacity="0.78"/>
+                  <rect x="30" y="42" width="32" height="10" rx="5" fill="#101514" stroke="#3ee080" stroke-width="1.2"/>
+                  <rect x="29" y="64" width="34" height="10" rx="5" fill="#101514" stroke="#3ee080" stroke-width="1.2"/>
+                  <rect x="28" y="86" width="36" height="10" rx="5" fill="#101514" stroke="#3ee080" stroke-width="1.2"/>
+                  <rect x="27" y="108" width="38" height="10" rx="5" fill="#101514" stroke="#3ee080" stroke-width="1.2"/>
+                  <rect x="26" y="130" width="40" height="9" rx="4.5" fill="#101514" stroke="#3ee080" stroke-width="1.2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- LOBBY / D-PAD SELECTOR PANEL (shown when D-Pad mode is active) -->
+          <div id="lobbyPanel" class="lobby-panel hidden">
+            <div class="lp-slots" id="lpSlots">
+              <span class="lp-host">HOST</span>
+              <span class="lp-dot active">P1</span>
+              <span class="lp-dot">P2</span>
+              <span class="lp-dot">P3</span>
+              <span class="lp-dot">P4</span>
+            </div>
+
+            <div class="lp-rows">
+              <div class="lp-row focused" data-focus="car" id="rowCar">
+                <span class="lp-k">CAR</span>
+                <div class="lp-v">
+                  <i id="lpCarDot" class="car-dot"></i>
+                  <b id="lpCarVal">SUNRAY GT</b>
+                  <em id="lpCarSpec">MAN · 188 KM/H</em>
+                </div>
+              </div>
+              <div class="lp-row" data-focus="arena" id="rowArena">
+                <span class="lp-k">ARENA <i class="lp-lock" id="lockArena">★</i></span>
+                <div class="lp-v"><b id="lpArenaVal">COASTLINE LOOP</b></div>
+              </div>
+              <div class="lp-row" data-focus="mode" id="rowMode">
+                <span class="lp-k">MODE <i class="lp-lock" id="lockMode">★</i></span>
+                <div class="lp-v"><b id="lpModeVal">GRAND PRIX</b></div>
+              </div>
+            </div>
+
+            <div class="lp-actions">
+              <button id="lpActionBtn" class="lp-cta" type="button">START RACE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="assets/js/controller.js"></script>
+
+  <!-- Fullscreen & Landscape Gate Overlay for Mobile Browsers -->
+  <div id="fsGate" class="fs-gate hidden" role="dialog" aria-modal="true" aria-label="Sentuh layar untuk fullscreen dan landscape">
+    <div class="fs-gate-card">
+      <div class="fs-gate-icons" aria-hidden="true">
+        <svg class="fs-ico-rotate" viewBox="0 0 48 48" fill="none">
+          <rect x="14" y="6" width="20" height="36" rx="4" stroke="#ffd23f" stroke-width="3"/>
+          <circle cx="24" cy="36" r="1.8" fill="#ffd23f"/>
+          <path d="M38 18c2.6 2.6 4 6.1 4 9.5M42 27.5l-4.5-1.5M42 27.5l1.5-4.5" stroke="#35d0f0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="fs-ico-expand" viewBox="0 0 48 48" fill="none">
+          <path d="M7 18V7h11M30 7h11v11M41 30v11H30M18 41H7V30" stroke="#4ddb7a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>SENTUH LAYAR UNTUK<br>FULLSCREEN &amp; LANDSCAPE</h2>
+      <p id="fsGateMsg">Putar HP ke posisi mendatar agar kendali lebih nyaman.</p>
+      <button id="fsGateSkip" type="button" class="fs-gate-skip hidden">Lanjut tanpa fullscreen</button>
+    </div>
+  </div>
+</body>
+</html>

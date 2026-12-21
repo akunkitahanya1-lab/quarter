@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'island-racing-final.zip'
       - '.github/workflows/unzip.yml'
 permissions:
   contents: write
@@ -11,12 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -o island-racing-final.zip -d _tmp
-          cp -rf _tmp/island-racing/* .
-          rm -rf _tmp island-racing-final.zip
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-          git add -A
-          git commit -m "Extract Island Racing source to root"
-          git push
+      - name: Extract and push source
+        run: |
+          if [ -f island-racing-final.zip ]; then
+            unzip -o island-racing-final.zip -d .
+            rm -f island-racing-final.zip
+            git config user.name "github-actions"
+            git config user.email "github-actions@github.com"
+            git add -A
+            git diff --cached --quiet || git commit -m "Extract Island Racing source to root"
+            git push
+          else
+            echo "island-racing-final.zip tidak ditemukan."
+          fi

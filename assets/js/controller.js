@@ -110,11 +110,11 @@ function renderLobbyUI() {
     slotWrap.innerHTML = `<span class="lp-host">${isCaptain ? '★ HOST' : 'JOIN #1=HOST'}</span>${dots}`;
   }
 
-  // Focus & Captain lock visuals
+  // Focus & Captain visibility: Host sees CAR + ARENA, non-Host sees CAR only
+  $('rowArena')?.classList.toggle('hidden', !isCaptain);
   const rows = [
     ['rowCar', 'car', false],
-    ['rowArena', 'arena', !isCaptain],
-    ['rowMode', 'mode', !isCaptain]
+    ['rowArena', 'arena', !isCaptain]
   ];
   for (const [id, key, locked] of rows) {
     const el = $(id);
@@ -122,8 +122,7 @@ function renderLobbyUI() {
     el.classList.toggle('focused', focusKey === key);
     el.classList.toggle('locked', locked);
   }
-  if ($('lpArenaVal')) $('lpArenaVal').textContent = (TRACKS[trackIdx]?.name || 'COASTLINE LOOP');
-  if ($('lpModeVal')) $('lpModeVal').textContent = (MODES[modeIdx]?.name || 'GRAND PRIX');
+  if ($('lpArenaVal')) $('lpArenaVal').textContent = (TRACKS[trackIdx]?.name || 'GOY CITY');
 
   const cta = $('lpActionBtn');
   if (cta) {
@@ -154,7 +153,7 @@ function applyLobbySnapshot(snap) {
   if (ti >= 0) trackIdx = ti;
   const mi = MODES.findIndex(m => m.id === snap.modeId);
   if (mi >= 0) modeIdx = mi;
-  if (!isCaptain && (focusKey === 'arena' || focusKey === 'mode')) focusKey = 'car';
+  if (focusKey === 'mode' || (!isCaptain && focusKey === 'arena')) focusKey = 'car';
   renderLobbyUI();
 }
 
@@ -294,7 +293,7 @@ bindArrow('steerRightBtn', true);
 
 // ---------- ANALOG D-PAD (CAR / ARENA / MODE / READY / START) ----------
 function getNavRows() {
-  return isCaptain ? ['car', 'arena', 'mode'] : ['car'];
+  return isCaptain ? ['car', 'arena'] : ['car'];
 }
 function handleDpadAction(dir) {
   const rows = getNavRows();
@@ -316,8 +315,6 @@ function handleDpadAction(dir) {
       }
     } else if (focusKey === 'arena' && isCaptain) {
       trackIdx = (trackIdx + step + TRACKS.length) % TRACKS.length;
-    } else if (focusKey === 'mode' && isCaptain) {
-      modeIdx = (modeIdx + step + MODES.length) % MODES.length;
     }
     renderLobbyUI();
     sendNav(dir, focusKey);
@@ -349,10 +346,10 @@ function handleDpadAction(dir) {
 });
 
 // Direct tap on lobby rows
-['rowCar', 'rowArena', 'rowMode'].forEach(id => {
+['rowCar', 'rowArena'].forEach(id => {
   $(id)?.addEventListener('click', () => {
     const key = $(id).dataset.focus;
-    if (!isCaptain && (key === 'arena' || key === 'mode')) return;
+    if (!isCaptain && key === 'arena') return;
     focusKey = key;
     renderLobbyUI();
   });

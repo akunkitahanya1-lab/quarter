@@ -725,15 +725,18 @@ export class SoloScene extends IslandScene {
 
     if (!this.camReady) this.snapCamera(p);
     const { d, h, fovBoost } = this.getChaseParams();
-    const sp = Math.hypot(p.vx, p.vz);
+    const _vx = Number.isFinite(p.vx) ? p.vx : Math.sin(p.yaw) * (p.speed || 0);
+    const _vz = Number.isFinite(p.vz) ? p.vz : Math.cos(p.yaw) * (p.speed || 0);
+    const _vmax = Math.max(1, Number.isFinite(vmax) ? vmax : 50);
+    const sp = Math.hypot(_vx, _vz);
     let hd = p.yaw;
-    if (sp > 5) hd = p.yaw + wrapA(Math.atan2(p.vx, p.vz) - p.yaw) * 0.35;
-    const des = new THREE.Vector3(p.x - Math.sin(hd) * d, h + Math.min(sp / vmax, 1.3) * 1.2, p.z - Math.cos(hd) * d);
+    if (sp > 5) hd = p.yaw + wrapA(Math.atan2(_vx, _vz) - p.yaw) * 0.35;
+    const des = new THREE.Vector3(p.x - Math.sin(hd) * d, h + Math.min(sp / _vmax, 1.3) * 1.2, p.z - Math.cos(hd) * d);
     this.camera.position.lerp(des, 1 - Math.exp(-dt * 6));
     this.lookT.lerp(new THREE.Vector3(p.x + Math.sin(hd) * 8, 2, p.z + Math.cos(hd) * 8), 1 - Math.exp(-dt * 10));
     this.camera.lookAt(this.lookT);
 
-    const fov = this.baseFov + fovBoost + Math.min(sp / vmax, 1.3) * 9 + (p.nitroOn ? 7 : 0);
+    const fov = this.baseFov + fovBoost + Math.min(sp / _vmax, 1.3) * 9 + (p.nitroOn ? 7 : 0);
     this.camera.fov += (fov - this.camera.fov) * (1 - Math.exp(-dt * 4));
     this.camera.updateProjectionMatrix();
     this.renderer.render(this.scene, this.camera);

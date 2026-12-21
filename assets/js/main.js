@@ -86,7 +86,7 @@ const car = { position: { x: 57, z: 0 }, yaw: Math.PI / 2, speedKmh: 0, gear: 1,
 try {
   const _cat = await loadCatalog();
   catalog = {
-    tracks: (_cat.tracks && _cat.tracks.length) ? _cat.tracks : DEFAULT_TRACKS.slice(),
+    tracks: DEFAULT_TRACKS.slice(),
     cars: mergeCarCatalog(_cat.cars || [])
   };
 } catch (e) { console.warn(e); }
@@ -722,7 +722,21 @@ function loop(now = performance.now()) {
     elapsed = now - startAt;
   }
 
-  if (typeof scene.frame === 'function') scene.frame({ x: car.position.x, z: car.position.z, yaw: car.yaw, speed: car.speedKmh / 3.6, drifting: !!input.drift, steer: input.steer }, paused ? 0 : dt, topSpeedKmh);
+  if (typeof scene.frame === 'function') {
+    const _spdMs = car.speedKmh / 3.6;
+    scene.frame({
+      x: car.position.x,
+      z: car.position.z,
+      yaw: car.yaw,
+      speed: _spdMs,
+      vx: Math.sin(car.yaw) * _spdMs,
+      vz: Math.cos(car.yaw) * _spdMs,
+      drifting: !!input.drift,
+      nitroOn: !!input.nitro,
+      offroad: false,
+      steer: input.steer
+    }, paused ? 0 : dt, topSpeedKmh / 3.6);
+  }
   else scene.render({ ...car, speed: car.speedKmh / 4.2, color: activeCar.color, carId: activeCar.id }, players);
   try { audio.update({ rpm: Math.min(1.08, (car.speedKmh / Math.max(80, topSpeedKmh)) + (input.throttle ? 0.14 : 0)), throttle: input.throttle, braking: !!input.brake, drifting: !!input.drift, speed: car.speedKmh, paused }); } catch {}
   drawMpMinimap(activeCar);

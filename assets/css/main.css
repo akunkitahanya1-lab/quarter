@@ -1799,3 +1799,18 @@ button, input, select, textarea, h1, h2, h3, h4, p, span, b, strong, small, labe
   padding: 2px;
 }
 .mp-single-hud .map-box canvas { display: block; width: 96px; height: 76px; }
+
+/* === FIX: keep Stage Solo HUD icons crisp & compact inside multiplayer === */
+.mp-single-hud .hico,
+.mp-single-hud .hud-sp-block .hico {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  display: block !important;
+}
+.mp-single-hud .hico-sm {
+  width: 12px !important;
+  height: 12px !important;
+  flex: 0 0 12px !important;
+  display: block !important;
+}

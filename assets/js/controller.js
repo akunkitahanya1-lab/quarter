@@ -30,13 +30,15 @@ let arrowRight = 0;
 
 // 4-player + 1-host & Captain lobby state
 let mySlot = 1;
+let myStartPos = 1;
 let isCaptain = true; // Updated authoritatively by host lobby-state
 let isReady = false;
-let focusKey = 'car'; // 'car' | 'arena' | 'mode' | 'start'
+let focusKey = 'car'; // 'car' | 'arena' | 'pos' | 'start'
 let trackIdx = 0;
 let modeIdx = 0;
 let lobbyPlayers = [];
 let takenCars = {}; // carId -> slot number
+let takenPositions = {}; // startPos -> slot number
 
 const state = {
   steer: 0,
@@ -54,7 +56,7 @@ const sendInput = () => {
   net?.send('player-input', { id: playerId, name, carId: currentCar.id, input: { ...state } });
 };
 const sendNav = (action, focus = focusKey) => {
-  net?.send('controller-nav', { id: playerId, action, focus, carId: currentCar.id });
+  net?.send('controller-nav', { id: playerId, action, focus, carId: currentCar.id, startPos: myStartPos });
 };
 
 function applyCar(carOrId) {
@@ -110,11 +112,12 @@ function renderLobbyUI() {
     slotWrap.innerHTML = `<span class="lp-host">${isCaptain ? '★ HOST' : 'JOIN #1=HOST'}</span>${dots}`;
   }
 
-  // Focus & Captain visibility: Host sees CAR + ARENA, non-Host sees CAR only
+  // Host: CAR + ARENA + POSITION | Non-host: CAR + POSITION
   $('rowArena')?.classList.toggle('hidden', !isCaptain);
   const rows = [
     ['rowCar', 'car', false],
-    ['rowArena', 'arena', !isCaptain]
+    ['rowArena', 'arena', !isCaptain],
+    ['rowPos', 'pos', false]
   ];
   for (const [id, key, locked] of rows) {
     const el = $(id);
@@ -123,6 +126,7 @@ function renderLobbyUI() {
     el.classList.toggle('locked', locked);
   }
   if ($('lpArenaVal')) $('lpArenaVal').textContent = (TRACKS[trackIdx]?.name || 'GOY CITY');
+  if ($('lpPosVal')) $('lpPosVal').textContent = `P${myStartPos}`;
 
   const cta = $('lpActionBtn');
   if (cta) {
@@ -140,9 +144,11 @@ function applyLobbySnapshot(snap) {
   if (!snap) return;
   lobbyPlayers = snap.players || [];
   takenCars = snap.takenCars || {};
+  takenPositions = snap.takenPositions || {};
   const me = lobbyPlayers.find(p => p.id === playerId);
   if (me) {
     mySlot = me.slot || mySlot;
+    myStartPos = me.startPos || myStartPos;
     isCaptain = !!me.isCaptain;
     isReady = !!me.ready;
     if (me.carId && me.carId !== currentCar.id) applyCar(me.carId);
@@ -293,7 +299,7 @@ bindArrow('steerRightBtn', true);
 
 // ---------- ANALOG D-PAD (CAR / ARENA / MODE / READY / START) ----------
 function getNavRows() {
-  return isCaptain ? ['car', 'arena'] : ['car'];
+  return isCaptain ? ['car', 'arena', 'pos'] : ['car', 'pos'];
 }
 function handleDpadAction(dir) {
   const rows = getNavRows();
@@ -315,6 +321,12 @@ function handleDpadAction(dir) {
       }
     } else if (focusKey === 'arena' && isCaptain) {
       trackIdx = (trackIdx + step + TRACKS.length) % TRACKS.length;
+    } else if (focusKey === 'pos') {
+      for (let i = 1; i <= 4; i++) {
+        const cand = ((myStartPos - 1 + step * i + 40) % 4) + 1;
+        const ownerSlot = takenPositions[cand];
+        if (!ownerSlot || ownerSlot === mySlot) { myStartPos = cand; break; }
+      }
     }
     renderLobbyUI();
     sendNav(dir, focusKey);
@@ -346,7 +358,7 @@ function handleDpadAction(dir) {
 });
 
 // Direct tap on lobby rows
-['rowCar', 'rowArena'].forEach(id => {
+['rowCar', 'rowArena', 'rowPos'].forEach(id => {
   $(id)?.addEventListener('click', () => {
     const key = $(id).dataset.focus;
     if (!isCaptain && key === 'arena') return;
@@ -381,21 +393,24 @@ $('joinForm')?.addEventListener('submit', e => {
     if (type === 'lobby') {
       applyLobbySnapshot(p);
     }
-    if (type === 'state' && p.id !== playerId) {
-      if (p.carId) applyCar(p.carId);
-      const kmh = p.speedKmh !== undefined ? p.speedKmh : (p.speed || 0) * 4.2;
+    if (type === 'state' && p) {
+      const mine = p.targetId === playerId ? p : (p.states && p.states[playerId] ? p.states[playerId] : null);
+      if (!mine) return;
+      if (mine.carId && mine.carId !== currentCar.id) applyCar(mine.carId);
+      const kmh = mine.speedKmh !== undefined ? mine.speedKmh : (mine.speed || 0) * 3.6;
       updateSpeedUI(kmh);
-      if ($('gearReadout')) $('gearReadout').textContent = isManualCar(currentCar) ? `G${p.gear || 1}` : 'D';
+      if ($('gearReadout')) $('gearReadout').textContent = isManualCar(currentCar) ? `G${mine.gear || 1}` : 'D';
     }
     if (type === 'start') {
-      if (p?.carId) applyCar(p.carId);
+      const myInfo = p?.playerCars && p.playerCars[playerId];
+      if (myInfo?.carId && myInfo.carId !== currentCar.id) applyCar(myInfo.carId);
       setSteerMode('wheel');
     }
     if (type === 'pause') { status(p.paused ? 'Race paused' : 'Race resumed'); }
     if (type === 'finish') { status('Race finished'); }
   }, connectionStatus => {
     if (connectionStatus === 'SUBSCRIBED') {
-      net.send('player-join', { id: playerId, name, carId: currentCar.id });
+      net.send('player-join', { id: playerId, name, carId: currentCar.id, startPos: myStartPos });
       $('joinScreen').classList.add('hidden');
       $('controlScreen').classList.remove('hidden');
       $('connectedLabel').textContent = `CONNECTED · ${name.toUpperCase()}`;

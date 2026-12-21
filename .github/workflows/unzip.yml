@@ -1,0 +1,22 @@
+name: Extract ZIP
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/unzip.yml'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o island-racing-final.zip -d _tmp
+          cp -rf _tmp/island-racing/* .
+          rm -rf _tmp island-racing-final.zip
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          git commit -m "Extract Island Racing source to root"
+          git push

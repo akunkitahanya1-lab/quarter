@@ -1,0 +1,67 @@
+#dr{--bs:1;position:fixed;inset:0;background:#000;overflow:hidden;font-family:"Courier New",monospace;color:#d8d0c8;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#drc{position:absolute;inset:0;width:100%;height:100%}
+#drfx{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7)),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);animation:drf .13s steps(2) infinite}
+#drfx.dang{box-shadow:inset 0 0 14vmin rgba(200,0,0,.55)}
+@keyframes drf{50%{opacity:.93}}
+#drui{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.6vmin;font-size:max(2.3vmin,12px);background:rgba(0,0,0,.88);overflow:auto;padding:2vmin;text-align:center}
+#drui.drm,#drui.drsp{background:transparent}
+#drui.drgo{background:rgba(40,0,0,.93)}
+#drui.dren{background:#f4f1ea;color:#222}
+#drui.drpz{background:rgba(0,0,0,.75)}
+.drt{font-size:max(9vmin,30px);line-height:1;font-weight:900;color:#eee;letter-spacing:.5vmin;text-shadow:.5vmin 0 #c00,-.5vmin 0 #0cc;animation:drg 2.4s infinite}
+.drt.sm{font-size:max(6vmin,22px)}
+.drt.red{color:#e22;text-shadow:.4vmin 0 #300,-.4vmin 0 #800}
+@keyframes drg{0%,90%,100%{transform:none}92%{transform:translate(1vmin,0) skewX(8deg)}94%{transform:translate(-1vmin,.5vmin)}96%{transform:translate(.6vmin,-.4vmin) skewX(-6deg)}}
+.drs{color:#a99;line-height:1.7;letter-spacing:.3vmin}
+.drb{font:inherit;font-weight:bold;color:#e9dede;background:#140808;border:.3vmin solid #7a1414;padding:1.4vmin 3vmin;min-width:26vmin;min-height:max(6.5vmin,42px);letter-spacing:.3vmin;text-transform:uppercase;cursor:pointer;box-shadow:0 0 1.5vmin #5006;touch-action:manipulation}
+.drb:hover,.drb:active{background:#4a0a0a;color:#fff}
+.drb.sm{padding:1vmin 2vmin;min-width:max(6vmin,40px)}
+.drb.warn{background:#a01010;border-color:#f66;color:#fff}
+.drn{max-width:78vw;font-size:max(3vmin,14px);line-height:1.8;min-height:20vmin;color:#cbb}
+.drp{background:#0b0606ee;border:.3vmin solid #6a1010;padding:2vmin;display:flex;flex-direction:column;gap:1.4vmin;align-items:center;max-width:96vw;max-height:96vh;overflow:auto}
+.drh{font-size:max(3.6vmin,16px);letter-spacing:.5vmin;color:#fff}
+.drc0{color:#fc6}
+.drl{display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:center}
+.drcard{background:#160c0c;border:.3vmin solid #5a1818;padding:1.2vmin;width:26vmin;min-width:160px;display:flex;flex-direction:column;gap:.9vmin;align-items:center}
+.drpv{width:100%;box-sizing:border-box;display:flex;justify-content:center;padding:1vmin;background:radial-gradient(#4a1a1a,#0a0505);border:1px solid #5a1818}
+.drth{height:max(9vmin,50px);image-rendering:pixelated}
+.drd{font-size:max(1.9vmin,11px);color:#b99}
+.drseg{display:flex;gap:.6vmin;width:100%}
+.drseg i{flex:1;height:max(1vmin,7px);background:#241010;border:1px solid #5a1818}
+.drseg i.on{background:#d33}
+.drpz .drp{min-width:40vmin}
+.drmir{font-size:max(9vmin,36px);letter-spacing:1.5vmin;transform:scaleX(-1);color:#cde;background:linear-gradient(135deg,#345,#9ab 50%,#345);padding:1vmin 3vmin;border:.6vmin solid #888;text-shadow:0 0 2vmin #fff}
+.drdg{display:flex;gap:1.5vmin;align-items:center}
+.drdg div{display:flex;flex-direction:column;align-items:center;gap:.6vmin;font-size:max(5vmin,22px)}
+.drshk{animation:drsk .3s}
+@keyframes drsk{25%{transform:translateX(-1vmin)}75%{transform:translateX(1vmin)}}
+/* baris pengaturan */
+.drrow{display:flex;align-items:center;gap:1.2vmin;justify-content:center}
+.drlb{min-width:24vmin;text-align:right;color:#b99}
+.drv{min-width:9vmin;color:#fc6;font-size:max(2.6vmin,13px)}
+/* HUD */
+#drhud{position:absolute;inset:0;pointer-events:none;display:none}
+#drhud button,#drhud .drj{pointer-events:auto}
+#drmsg{white-space:pre-line;position:absolute;left:50%;top:15%;transform:translateX(-50%);max-width:80vw;text-align:center;font-size:max(2.6vmin,13px);color:#fff;text-shadow:0 0 1vmin #000,0 0 1vmin #000;transition:opacity .4s;opacity:0}
+#drsub{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:max(2.6vmin,13px);color:#d66;text-shadow:0 0 1vmin #000;font-style:italic}
+#drpr{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font-size:max(2.8vmin,14px);color:#fe8;text-shadow:0 0 1vmin #000;text-align:center}
+.drtop{position:absolute;top:1.2vmin;right:1.2vmin;display:flex;gap:1vmin}
+.drk{font:bold max(3vmin,15px) monospace;color:#fff;background:#000a;border:.3vmin solid #a33;width:7.5vmin;height:7.5vmin;min-width:40px;min-height:40px;border-radius:50%;padding:0;touch-action:none}
+.drk.on{background:#a22}
+.drtop .drk{width:calc(var(--bs)*9vmin);height:calc(var(--bs)*9vmin);min-width:44px;min-height:44px}
+/* kontrol sentuh */
+.drtc{position:absolute;inset:0;display:none;pointer-events:none}
+.drtc.show{display:block}
+.drj{position:absolute;left:3vmin;bottom:3vmin;width:calc(var(--bs)*32vmin);height:calc(var(--bs)*32vmin);min-width:120px;min-height:120px;border-radius:50%;background:#fff1;border:.4vmin solid #fff4;touch-action:none}
+.drjk{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#fff5;border:.3vmin solid #fff8}
+.drkb{position:absolute;right:2.5vmin;bottom:2.5vmin;width:calc(var(--bs)*38vmin);height:calc(var(--bs)*38vmin);pointer-events:none}
+.drkb .drk{position:absolute;pointer-events:auto;width:calc(var(--bs)*13vmin);height:calc(var(--bs)*13vmin);min-width:54px;min-height:54px;font-size:max(calc(var(--bs)*2.2vmin),11px);border:.4vmin solid #c44;background:#000b}
+.drkb .drk.on{background:#c22}
+.drkb .drak{right:0;bottom:0;width:calc(var(--bs)*22vmin);height:calc(var(--bs)*22vmin);min-width:84px;min-height:84px;font-size:max(calc(var(--bs)*3.6vmin),15px);border-width:.6vmin;background:#7a1010cc}
+.drkb .drak.hot{background:#e22;border-color:#fff;box-shadow:0 0 3vmin #f44;animation:drpl .5s infinite alternate}
+@keyframes drpl{to{transform:scale(1.08)}}
+.drkb .drlr{right:calc(var(--bs)*24vmin);bottom:0}
+.drkb .drcb{right:calc(var(--bs)*2vmin);bottom:calc(var(--bs)*24vmin)}
+.drkb .drsn{right:calc(var(--bs)*23vmin);bottom:calc(var(--bs)*20vmin)}
+/* pratinjau ukuran tombol di pengaturan */
+.drprev{width:calc(var(--bs)*22vmin);height:calc(var(--bs)*22vmin);min-width:84px;min-height:84px;font-size:max(calc(var(--bs)*3.6vmin),15px);border-width:.6vmin;background:#7a1010cc;flex:none}

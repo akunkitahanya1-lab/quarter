@@ -1,88 +1,1615 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#061734" />
-  <meta name="description" content="Quarter Game Station - katalog game web dan multiplayer siap main." />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#082048">
+  <meta name="description" content="Quarter Game Station - katalog game bergaya bento 3D biru matang dengan thumbnail 1x1 rapi.">
   <title>Quarter Game Station</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23082048'/%3E%3Ccircle cx='47' cy='47' r='23' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Cpath d='M61 61l20 20' stroke='%23ffffff' stroke-width='10'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23082048'/%3E%3Ccircle cx='47' cy='47' r='23' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Cpath d='M61 61l20 20' stroke='%23ffffff' stroke-width='10'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: #061734;
-      color: #ffffff;
-      font-family: "Poppins", system-ui, -apple-system, sans-serif;
+    :root {
+      color-scheme: dark;
+      --bg-deep: #061734;
+      --bg-mid: #0a2554;
+      --bg-bright: #123e8a;
+      --bg-shard-1: rgba(42, 108, 224, 0.28);
+      --bg-shard-2: rgba(255, 255, 255, 0.06);
+      --white: #ffffff;
+      --ice: #ebf3ff;
+      --navy-ink: #082048;
+      --muted: #a6c0e8;
+      --subtle: #7393c2;
+      --shadow-tile: 0 10px 22px rgba(2, 10, 28, 0.48), 0 4px 0 rgba(4, 15, 38, 0.85);
+      --shadow-pill: 0 14px 32px rgba(2, 10, 28, 0.42), 0 3px 0 rgba(190, 212, 245, 0.85);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    #game-station-frame {
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background:
+        radial-gradient(900px 560px at 88% 4%, rgba(39, 114, 242, 0.42), transparent 60%),
+        radial-gradient(760px 520px at 10% 34%, rgba(24, 82, 186, 0.48), transparent 62%),
+        radial-gradient(840px 540px at 78% 78%, rgba(32, 98, 216, 0.34), transparent 60%),
+        linear-gradient(180deg, #061734 0%, #0a2554 48%, #071c42 100%);
+      color: var(--white);
+      font-family: var(--font);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.modal-open { overflow: hidden; }
+    body[class*="playing-"] { overflow: hidden; }
+    body[class*="playing-"] .site { display: none; }
+    #sw { display: none; }
+
+    img, svg { max-width: 100%; display: block; }
+    button, input { font: inherit; color: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+
+    /* Faceted geometric shards background (Poki-inspired in mature deep blue) */
+    .bg-facets {
       position: fixed;
       inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .facet {
+      position: absolute;
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .facet-1 {
+      top: -60px;
+      left: 34%;
+      width: 240px;
+      height: 240px;
+      background: linear-gradient(145deg, rgba(64, 132, 252, 0.28), rgba(10, 37, 84, 0.08));
+      clip-path: polygon(18% 0%, 100% 18%, 42% 100%);
+    }
+
+    .facet-2 {
+      top: 26%;
+      right: -70px;
+      width: 280px;
+      height: 280px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(18, 62, 138, 0.05));
+      clip-path: polygon(0% 35%, 100% 0%, 72% 100%);
+    }
+
+    .facet-3 {
+      bottom: 8%;
+      left: -50px;
+      width: 260px;
+      height: 260px;
+      background: linear-gradient(130deg, rgba(50, 118, 238, 0.22), rgba(6, 23, 52, 0.04));
+      clip-path: polygon(15% 15%, 95% 48%, 22% 100%);
+    }
+
+    .facet-4 {
+      bottom: -50px;
+      right: 18%;
+      width: 220px;
+      height: 220px;
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.07), rgba(18, 62, 138, 0.02));
+      clip-path: polygon(50% 0%, 100% 100%, 0% 80%);
+    }
+
+    .container {
+      width: min(980px, calc(100% - 28px));
+      margin-inline: auto;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    }
+
+    /* ---------- Floating White Pill Navbar (Poki Style) ---------- */
+    .top-nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
+      background: linear-gradient(180deg, rgba(6, 23, 52, 0.86) 0%, rgba(6, 23, 52, 0) 100%);
+      pointer-events: none;
+    }
+
+    .pill-nav {
+      pointer-events: auto;
+      width: min(980px, 100%);
+      margin-inline: auto;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      padding: 6px 8px 6px 14px;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--navy-ink);
+      box-shadow: var(--shadow-pill);
+      gap: 6px;
+    }
+
+    .pill-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 12px;
+      margin-right: 2px;
+      border: 0;
+      border-right: 1.5px solid #e2ecfb;
+      background: transparent;
+      color: var(--navy-ink);
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+      cursor: pointer;
+      height: 36px;
+      flex: none;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pill-brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #0b2c66, #1c54b8);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 8px rgba(11, 44, 102, 0.3);
+    }
+
+    .pill-brand-mark svg { width: 17px; height: 17px; }
+
+    .pill-icons {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--navy-ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.16s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pill-btn svg { width: 22px; height: 22px; }
+    .pill-btn:hover { background: #eaf2ff; }
+    .pill-btn:active { transform: scale(0.9); }
+    .pill-btn.is-active {
+      background: #0a2554;
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(10, 37, 84, 0.28);
+    }
+
+    .pill-controller {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 999px;
+      background: #eaf2ff;
+      color: #0a2554;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.16s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pill-controller svg { width: 22px; height: 22px; }
+    .pill-controller:hover { background: #0a2554; color: #ffffff; }
+    .pill-controller:active { transform: scale(0.9); }
+
+    .stik-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 0;
+      color: var(--navy-ink);
+      cursor: pointer;
+      box-shadow: 0 3px 0 #b7cef0, 0 8px 16px rgba(2, 10, 28, 0.3);
+      transition: transform 0.16s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .stik-tag svg { width: 16px; height: 16px; }
+    .stik-tag:active { transform: translateY(2px); box-shadow: 0 1px 0 #b7cef0; }
+
+    .pill-back {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #0c2e6b, #1e5bc6);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: none;
+      box-shadow: 0 4px 10px rgba(10, 37, 84, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pill-back svg { width: 19px; height: 19px; }
+    .pill-back:active { transform: scale(0.9); }
+
+    /* Expandable floating search drawer below pill */
+    .search-drawer {
+      pointer-events: auto;
+      width: min(980px, 100%);
+      margin: 10px auto 0;
+      overflow: hidden;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--white);
+      border-radius: 999px;
+      padding: 4px 6px 4px 16px;
+      box-shadow: 0 14px 30px rgba(2, 10, 28, 0.42);
+    }
+
+    .search-box svg { width: 18px; height: 18px; color: var(--navy-ink); flex: none; }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      border: 0;
+      background: transparent;
+      color: var(--navy-ink);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 0 12px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .search-box input::placeholder { color: #7a93ba; font-weight: 500; }
+    .search-box input::-webkit-search-cancel-button { display: none; }
+
+    .search-clear {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 999px;
+      background: #eaf2ff;
+      color: var(--navy-ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .search-clear svg { width: 13px; height: 13px; }
+
+    /* ---------- Section Titles ---------- */
+    .section-title {
+      margin: 18px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: clamp(20px, 4.8vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--white);
+      text-shadow: 0 2px 10px rgba(2, 10, 28, 0.35);
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--white);
+    }
+
+    /* ---------- "Untukmu" Horizontal Carousel Row ---------- */
+    .carousel-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 4px 2px 16px;
+      margin: 0 -2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .carousel-row::-webkit-scrollbar { display: none; }
+
+    .carousel-tile {
+      position: relative;
+      flex: 0 0 132px;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: 0;
+      border-radius: 22px;
+      background: #0d2b61;
+      overflow: hidden;
+      cursor: pointer;
+      scroll-snap-align: start;
+      box-shadow: var(--shadow-tile), 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .carousel-tile img {
       width: 100%;
       height: 100%;
-      height: 100dvh;
-      background: #061734;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
     }
-    #quarter-game-station-frame {
+
+    /* Crisp white corner icon badge just like Poki */
+    .corner-badge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 0 0 14px 0;
+      background: var(--white);
+      color: var(--navy-ink);
+      display: grid;
+      place-items: center;
+      box-shadow: 2px 3px 8px rgba(4, 15, 38, 0.25);
+      pointer-events: none;
+    }
+
+    .corner-badge svg { width: 15px; height: 15px; }
+
+    .carousel-tile:active { transform: scale(0.93); }
+
+    /* ---------- Bento Mosaic Grid (Poki Style, Pure 1:1 Thumbnails) ---------- */
+    .bento-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+      perspective: 1100px;
+    }
+
+    .bento-top {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      gap: 12px;
+    }
+
+    .bento-mid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bento-bot {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bento-featured {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .game-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      border-radius: 22px;
+      background: #0d2b61;
+      cursor: pointer;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      box-shadow: var(--shadow-tile), 0 0 0 1.5px rgba(255, 255, 255, 0.2);
+      transition: box-shadow 0.24s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .game-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(
+        260px circle at var(--mx, 30%) var(--my, 20%),
+        rgba(255, 255, 255, 0.30),
+        transparent 58%
+      );
+      opacity: 0;
+      transition: opacity 0.25s var(--ease);
+    }
+
+    .game-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      transition: transform 0.45s var(--ease);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Desktop hover title overlay only (zero text on Android!) */
+    .tile-hover-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      padding: 26px 12px 10px;
+      background: linear-gradient(180deg, transparent 0%, rgba(4, 15, 38, 0.88) 100%);
+      color: var(--white);
+      text-align: left;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+      pointer-events: none;
+    }
+
+    .tile-hover-label strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-tile:active {
+      transform: scale(0.94) !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .game-tile:hover,
+      .carousel-tile:hover {
+        box-shadow:
+          0 16px 34px rgba(2, 10, 28, 0.56),
+          0 0 0 2.5px rgba(255, 255, 255, 0.92);
+      }
+      .game-tile:hover::before { opacity: 1; }
+      .game-tile:hover img { transform: scale(1.06); }
+      .game-tile:hover .tile-hover-label { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filtered grid mode (when searching or filtering) */
+    .filtered-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px dashed rgba(255, 255, 255, 0.28);
+    }
+    .empty-state strong { display: block; font-size: 17px; color: var(--white); }
+    .empty-state p { margin: 6px 0 18px; font-size: 13.5px; color: var(--muted); }
+
+    .btn-white-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--navy-ink);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #b7cef0, 0 14px 28px rgba(2, 10, 28, 0.42);
+      transition: transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-white-3d:hover { transform: translateY(-2px); }
+    .btn-white-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b7cef0, 0 6px 14px rgba(2, 10, 28, 0.35);
+    }
+    .btn-white-3d svg { width: 16px; height: 16px; }
+
+    /* Compact footer */
+    .mini-footer {
+      margin-top: 28px;
+      padding: 18px 0 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ---------- 3D Modal / Bottom Sheet ---------- */
+    .game-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .game-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 12, 30, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .game-modal-card {
+      position: relative;
+      z-index: 1;
+      width: min(680px, 100%);
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+      border-radius: 30px 30px 0 0;
+      background: linear-gradient(165deg, #10326e 0%, #07193a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 0;
+      box-shadow: 0 -16px 50px rgba(1, 7, 22, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-grab {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      margin: 0 auto 2px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .modal-close svg { width: 15px; height: 15px; }
+
+    .modal-art {
+      width: min(176px, 50vw);
+      aspect-ratio: 1 / 1;
+      margin-inline: auto;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 30px rgba(1, 7, 22, 0.55);
+    }
+
+    .modal-art img { width: 100%; height: 100%; object-fit: cover; }
+
+    .modal-info h3 {
+      margin: 0;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+
+    .modal-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill-white {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--navy-ink);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-blue {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--ice);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .modal-desc {
+      margin: 10px 0 14px;
+      font-size: 13px;
+      line-height: 1.62;
+      color: var(--ice);
+    }
+
+    .modal-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(4, 15, 36, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-meta dt {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--subtle);
+    }
+
+    .modal-meta dd {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .modal-play { width: 100%; }
+
+    /* ---------- Fullscreen Game Overlay ---------- */
+    html.qgs-locked, html.qgs-locked body {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    .qgs-play {
+      position: fixed;
+      inset: 0;
+      z-index: 2147482000;
+      background: #000;
+    }
+
+    .qgs-play iframe {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
+      background: #000;
       display: block;
-      background: #061734;
     }
-    #qgs-error {
-      position: fixed;
-      inset: 0;
-      display: none;
+
+    .qgs-exit {
+      position: absolute;
+      z-index: 2;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: #061734;
-      color: #eef4ff;
-      z-index: 9999;
+      gap: 7px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      background: rgba(6, 23, 52, 0.82);
+      color: #fff;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0.8;
     }
-    #qgs-error-card {
-      max-width: 480px;
-      width: 100%;
-      background: #0e244c;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 16px;
-      padding: 20px;
-      font-size: 13px;
-      line-height: 1.5;
+
+    /* ---------- Desktop Enhancements ---------- */
+    @media (min-width: 720px) {
+      .carousel-tile { flex: 0 0 154px; }
+      .bento-wrap { gap: 16px; }
+      .bento-top, .bento-mid, .bento-bot { gap: 16px; }
+      .bento-bot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .filtered-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+      .game-modal { align-items: center; padding: 24px; }
+      .game-modal-card {
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 24px;
+        padding: 26px;
+        border-radius: 28px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+      }
+      .modal-grab { display: none; }
+      .modal-art { width: 100%; align-self: start; }
+      .modal-info h3 { text-align: left; font-size: 26px; }
+      .modal-badges { justify-content: flex-start; }
+    }
+
+    @media (max-width: 719px) {
+      .tile-hover-label { display: none !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </head>
 <body>
-  <div id="game-station-frame" aria-label="Quarter Game Station"></div>
-  <div id="qgs-error" role="alert"><div id="qgs-error-card"><strong>Gagal memuat katalog</strong><p id="qgs-error-msg"></p></div></div>
+  <div class="bg-facets" aria-hidden="true">
+    <div class="facet facet-1"></div>
+    <div class="facet facet-2"></div>
+    <div class="facet facet-3"></div>
+    <div class="facet facet-4"></div>
+  </div>
 
-  <script type="module">
-    import { CATALOG_DOCUMENT, mountGameCatalog } from './catalog.js';
+  <div class="site" id="top">
+    <!-- Floating White Pill Navbar -->
+    <div class="top-nav-wrap">
+      <header class="pill-nav" id="pillNav">
+        <button class="pill-brand" id="brandHomeBtn" type="button" aria-label="Quarter Game Station">
+          <span class="pill-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+              <circle cx="47" cy="47" r="29" fill="none" stroke="currentColor" stroke-width="12"/>
+              <path d="M63 63L89 89" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>quarter</span>
+        </button>
 
-    const showErr = (msg) => {
-      const box = document.getElementById('qgs-error');
-      const el = document.getElementById('qgs-error-msg');
-      if (el) el.textContent = String(msg);
-      if (box) box.style.display = 'flex';
+        <nav class="pill-icons" aria-label="Kategori cepat">
+          <button class="pill-btn" id="btnHot" type="button" title="Populer" aria-label="Populer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.6 2.3c.3 3.2-1.8 5.2-2.6 6.8-.5 1-.4 2.1.2 2.9-.7-.2-1.5-.8-1.9-1.9-1.4 1.3-2.3 3.3-2.3 5.4A6 6 0 0 0 12 21.5a6.1 6.1 0 0 0 6-6.2c0-3.3-1.8-6-3.7-8.2-.7-.9-1.3-2.7-1.7-4.8Z"/>
+            </svg>
+          </button>
+          <button class="pill-btn" id="btnNew" type="button" title="Terbaru" aria-label="Terbaru">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+              <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+            </svg>
+          </button>
+          <button class="pill-btn is-active" id="btnAll" type="button" title="Semua Game" aria-label="Semua Game">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="6.5" height="6.5" rx="2"/>
+              <rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/>
+              <rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/>
+              <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>
+            </svg>
+          </button>
+          <button class="pill-controller" id="btnController" type="button" title="Controller Multiplayer" aria-label="Buka Controller Multiplayer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 9h11a4.5 4.5 0 0 1 4.4 5.4l-.8 3.6a2.3 2.3 0 0 1-4 1l-1.9-2.2H8.8L6.9 19a2.3 2.3 0 0 1-4-1l-.8-3.6A4.5 4.5 0 0 1 6.5 9z"/>
+              <path d="M8.5 11.8v3M7 13.3h3"/>
+              <circle cx="15.4" cy="12.6" r="0.9" fill="currentColor" stroke="none"/>
+              <circle cx="17.2" cy="14.2" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+          <button class="pill-btn" id="btnSearchToggle" type="button" title="Cari Game" aria-label="Cari Game" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="m20 20-3.8-3.8"/>
+            </svg>
+          </button>
+        </nav>
+
+        <button class="pill-back" id="backQuarter" type="button" title="Kembali ke Quarter" aria-label="Kembali ke Quarter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="search-drawer" id="searchDrawer" hidden>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m20 20-3.8-3.8"/>
+          </svg>
+          <input id="gameSearch" type="search" placeholder="Cari judul atau genre game" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Cari game">
+          <button class="search-clear" id="searchClear" type="button" aria-label="Hapus pencarian" hidden>
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 2l10 10M12 2L2 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <main class="container">
+      <!-- Section 1: Untukmu (Horizontal Snap Carousel) -->
+      <section id="untukmuSection" aria-labelledby="untukmuTitle">
+        <div class="section-title">
+          <h2 id="untukmuTitle">Untukmu</h2>
+          <button class="stik-tag" id="btnControllerTag" type="button" aria-label="Buka Quarter Controller">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 9h11a4.5 4.5 0 0 1 4.4 5.4l-.8 3.6a2.3 2.3 0 0 1-4 1l-1.9-2.2H8.8L6.9 19a2.3 2.3 0 0 1-4-1l-.8-3.6A4.5 4.5 0 0 1 6.5 9z"/>
+              <path d="M8.5 11.8v3M7 13.3h3"/>
+              <circle cx="15.4" cy="12.6" r="1" fill="currentColor" stroke="none"/>
+              <circle cx="17.2" cy="14.2" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>Controller</span>
+          </button>
+        </div>
+        <div class="carousel-row" id="carouselRow"></div>
+      </section>
+
+      <!-- Section 2: Poki-style Bento Mosaic Grid -->
+      <section id="bentoSection" aria-label="Koleksi game">
+        <div class="bento-wrap" id="bentoWrap">
+          <div class="bento-top" id="bentoTop"></div>
+          <div class="bento-mid" id="bentoMid"></div>
+          <div class="bento-bot" id="bentoBot"></div>
+        </div>
+      </section>
+
+      <!-- Filtered / Search Grid -->
+      <section id="filteredSection" hidden aria-label="Hasil pencarian">
+        <div class="section-title">
+          <h2 id="filteredHeading">Hasil</h2>
+          <button class="section-tag" id="resetFilterBtn" type="button" style="cursor:pointer">Tampilkan semua</button>
+        </div>
+        <div class="filtered-grid" id="filteredGrid"></div>
+      </section>
+
+      <footer class="mini-footer">Quarter Game Station 2026</footer>
+    </main>
+  </div>
+
+  <!-- 3D Bottom Sheet / Modal -->
+  <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="game-modal-backdrop" id="modalBackdrop"></div>
+    <div class="game-modal-card" id="modalCard">
+      <div class="modal-grab" aria-hidden="true"></div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Tutup detail">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 2l10 10M12 2L2 12"/>
+        </svg>
+      </button>
+      <div class="modal-art">
+        <img id="modalImg" src="" alt="">
+      </div>
+      <div class="modal-info">
+        <div class="modal-badges" id="modalBadges"></div>
+        <h3 id="modalTitle"></h3>
+        <p class="modal-desc" id="modalDesc"></p>
+        <dl class="modal-meta">
+          <div><dt>Versi</dt><dd id="modalVersion"></dd></div>
+          <div><dt>Dirilis</dt><dd id="modalDate"></dd></div>
+          <div><dt>Developer</dt><dd id="modalDev"></dd></div>
+          <div><dt>Platform</dt><dd id="modalPlatforms"></dd></div>
+        </dl>
+        <button class="btn-white-3d modal-play" id="modalPlayBtn" type="button">
+          <span>MAIN SEKARANG</span>
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M5 3.1c0-.6.65-.95 1.15-.63l6.2 3.9a.74.74 0 0 1 0 1.26l-6.2 3.9A.74.74 0 0 1 5 10.9z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+window.GAME_STATION_GAMES = [
+  {
+    id: 'pixel-rift',
+    status: 'available',
+    title: 'Pixel Rift',
+    description: 'Pixel Rift adalah game aksi platformer piksel. Lompat, melesat dengan dash, tebas musuh dengan pedang, kumpulkan koin, ganti senjata, dan tumbangkan bos di setiap dunia.',
+    version: '1.0',
+    releaseDate: '2026-11-28',
+    developer: 'kenDEV',
+    genres: ['Action', 'Platformer'],
+    platforms: ['Mobile', 'PC'],
+    image: 'pixel-rift/thumb.jpg',
+    imageAlt: 'Thumbnail Pixel Rift',
+    launcher: 'launchPixelRift',
+    keywords: ['pixel', 'rift', 'platformer', 'aksi', 'pedang', 'dash', 'lompat', 'bos', 'koin', 'kendev']
+  },
+  {
+    id: 'space-force',
+    status: 'available',
+    title: 'Space Force',
+    description: 'Space Force adalah game arcade penembak luar angkasa. Lawan gelombang musuh, ambil power-up, kumpulkan gem untuk belanja di toko, dan hadapi bos di setiap level.',
+    version: '1.0',
+    releaseDate: '2026-11-28',
+    developer: 'kenDEV',
+    genres: ['Arcade', 'Shooter'],
+    platforms: ['Mobile', 'PC'],
+    image: 'space-force/thumb.jpg',
+    imageAlt: 'Thumbnail Space Force',
+    launcher: 'launchSpaceForce',
+    keywords: ['space', 'force', 'luar angkasa', 'pesawat', 'tembak', 'shooter', 'bos', 'gem', 'power', 'kendev']
+  },
+  {
+    id: 'last-pixel',
+    status: 'available',
+    title: 'Last Pixel',
+    description: 'Last Pixel adalah game survival RPG bergaya piksel di dunia Valhalla. Jaga HP, lapar, haus, dan stamina, selesaikan misi, rakit perlengkapan, memancing, kumpulkan senjata, dan hadapi bos.',
+    version: '1.0',
+    releaseDate: '2026-11-28',
+    developer: 'kenDEV',
+    genres: ['Survival', 'RPG'],
+    platforms: ['Mobile', 'PC'],
+    image: 'last-pixel/thumb.jpg',
+    imageAlt: 'Thumbnail Last Pixel',
+    launcher: 'launchLastPixel',
+    keywords: ['last', 'pixel', 'survival', 'valhalla', 'rpg', 'craft', 'fishing', 'misi', 'senjata', 'bos', 'kendev']
+  },
+  {
+    id: 'labirin-lapar',
+    status: 'available',
+    title: 'Labirin Lapar',
+    description: 'Labirin Lapar adalah game arcade labirin klasik. Kejar semua titik, hindari hantu yang memburumu, ambil super dot untuk berbalik memburu mereka, dan selesaikan level demi level. Tersedia juga editor peta untuk membuat labirin versimu sendiri.',
+    version: '1.0',
+    releaseDate: '2026-11-21',
+    developer: 'Ilham Dev',
+    genres: ['Arcade', 'Maze'],
+    platforms: ['Mobile', 'PC'],
+    image: 'labirin lapar/LL.jpg',
+    imageAlt: 'Thumbnail Labirin Lapar',
+    launcher: 'launchLabirin',
+    keywords: ['labirin', 'maze', 'pacman', 'hantu', 'titik', 'editor', 'klasik', 'retro', 'level', 'arcade']
+  },
+  {
+    id: 'wasteland-riders',
+    status: 'available',
+    title: 'Wasteland Riders',
+    description: 'Wasteland Riders adalah game aksi balap motor pasca-apokaliptik bergaya piksel. Pacu motormu melintasi gurun, hindari rintangan dan sniper, kumpulkan bensin serta koin untuk upgrade di bengkel, dan kalahkan boss dengan ulti.',
+    version: '1.0',
+    releaseDate: '2026-12-04',
+    developer: 'Quarter Games',
+    genres: ['Action', 'Racing'],
+    platforms: ['Mobile', 'PC'],
+    image: 'wr/thumb.jpg',
+    imageAlt: 'Thumbnail Wasteland Riders',
+    launcher: 'launchWastelandRiders',
+    keywords: ['wasteland', 'riders', 'wr', 'motor', 'balap', 'racing', 'aksi', 'piksel', 'boss', 'gurun', 'upgrade']
+  },
+  {
+    id: 'itmdir',
+    status: 'available',
+    title: 'I Think My Dream Is Real',
+    description: 'I Think My Dream Is Real adalah game horor psikologis. Kamu bangun di rumah masa kecil yang sunyi dan gelap, lalu menjelajah tiga lapisan mimpi dengan mengandalkan senter dan stamina, mengumpulkan kaset serta kunci, dan menghindari makhluk yang memburumu. Gunakan headphone untuk pengalaman terbaik.',
+    version: '1.0 Demo',
+    releaseDate: '2026-11-14',
+    developer: 'Ilham Dev',
+    genres: ['Horror', 'Psychological'],
+    platforms: ['Mobile', 'PC'],
+    image: 'i think my dream is real/ITMDIR.jpg',
+    imageAlt: 'Thumbnail I Think My Dream Is Real',
+    launcher: 'launchDream',
+    keywords: ['horor', 'horror', 'seram', 'psikologis', 'mimpi', 'dream', 'senter', 'rumah', 'kaset', 'kunci', 'survival', 'stealth', 'itmdir']
+  },
+  {
+    id: 'manuk-mumbul',
+    status: 'available',
+    title: 'Manuk Mumbul',
+    description: 'Manuk Mumbul adalah game arcade retro bergaya piksel. Ketuk layar untuk membuat burung terbang, selipkan diri di antara pipa-pipa, kumpulkan koin, dan kejar skor tertinggimu.',
+    version: '1.0',
+    releaseDate: '2026-11-28',
+    developer: 'Farhan Pixel',
+    genres: ['Arcade', 'Retro'],
+    platforms: ['Mobile', 'PC'],
+    image: 'manuk-mumbul/thumb.jpg',
+    imageAlt: 'Thumbnail Manuk Mumbul',
+    launcher: 'launchManukMumbul',
+    keywords: ['manuk', 'burung', 'bird', 'flappy', 'pipa', 'terbang', 'skor', 'retro', 'arcade', 'piksel', 'farhan']
+  },
+  {
+    id: 'tetris',
+    status: 'available',
+    title: 'Pixel Tetris',
+    description: 'Pixel Tetris adalah game puzzle balok klasik bergaya 8-bit. Atur jatuhnya tetromino, putar dan tahan balok, serta bersihkan baris sebanyak mungkin untuk menaikkan level dan mencetak skor tertinggi.',
+    version: '1.0',
+    releaseDate: '2026-12-04',
+    developer: 'Quarter Games',
+    genres: ['Puzzle', 'Arcade'],
+    platforms: ['Mobile', 'PC'],
+    image: 'tetris/thumb.jpg',
+    imageAlt: 'Thumbnail Pixel Tetris',
+    launcher: 'launchTetris',
+    keywords: ['tetris', 'pixel', 'puzzle', 'balok', '8-bit', 'retro', 'arcade', 'klasik', 'skor', 'tetromino']
+  },
+  {
+    id: 'one-last-seed',
+    status: 'available',
+    title: 'One Last Seed',
+    description: 'One Last Seed adalah game survival petualangan atmosferik. Lindungi benih terakhir yang tersisa di dunia yang sunyi dan redup, jelajahi lingkungan, dan bertahan hingga akhir.',
+    version: '1.0',
+    releaseDate: '2026-12-09',
+    developer: 'Quarter Games',
+    genres: ['Survival', 'Adventure'],
+    platforms: ['Mobile', 'PC'],
+    image: 'one-last-seed/thumb.jpg',
+    imageAlt: 'Thumbnail One Last Seed',
+    launcher: 'launchOneLastSeed',
+    keywords: ['one', 'last', 'seed', 'benih', 'survival', 'petualangan', 'adventure', 'hutan', 'lentera']
+  },
+  {
+    id: 'turbo-pixel',
+    status: 'available',
+    title: 'Turbo Pixel',
+    description: 'Turbo Pixel: Street Racing adalah game balap jalanan retro bergaya piksel. Pacu mobilmu menembus tikungan malam, aktifkan turbo nitro, dan jadilah yang tercepat di lintasan kota.',
+    version: '1.0',
+    releaseDate: '2026-12-19',
+    developer: 'Quarter Games',
+    genres: ['Racing', 'Arcade'],
+    platforms: ['Mobile', 'PC'],
+    image: 'turbo-pixel/thumb.jpg',
+    imageAlt: 'Thumbnail Turbo Pixel',
+    launcher: 'launchTurboPixel',
+    keywords: ['turbo', 'pixel', 'street', 'racing', 'balap', 'mobil', 'drift', 'nitro', 'arcade']
+  },
+  {
+    id: 'the-hive',
+    status: 'available',
+    title: 'The Hive',
+    description: 'The Hive adalah game eksplorasi 3D berbasis Three.js dengan suasana lorong heksagonal gelap dan penuh misteri. Gunakan kontrol sentuh virtual untuk menjelajahi setiap ruang.',
+    version: '1.0',
+    releaseDate: '2026-12-26',
+    developer: 'Quarter Games',
+    genres: ['3D', 'Exploration'],
+    platforms: ['Mobile', 'PC'],
+    image: 'the-hive/thumb.jpg',
+    imageAlt: 'Thumbnail The Hive',
+    launcher: 'launchTheHive',
+    keywords: ['the', 'hive', '3d', 'three', 'eksplorasi', 'lorong', 'misteri', 'scifi']
+  },
+  {
+    id: 'tideglass',
+    status: 'available',
+    title: 'Tideglass',
+    description: 'Tideglass adalah ekspedisi riset bawah laut. Jelajahi lima dunia samudra yang hidup, katalogkan 50 spesies unik, dan hadapi lima bos kolosal di kedalaman abyssal.',
+    version: '1.0',
+    releaseDate: '2026-12-30',
+    developer: 'Quarter Games',
+    genres: ['Adventure', 'Exploration'],
+    platforms: ['Mobile', 'PC'],
+    image: 'tideglass/thumb.jpg',
+    imageAlt: 'Thumbnail Tideglass',
+    launcher: 'launchTideglass',
+    keywords: ['tideglass', 'laut', 'ocean', 'bawah laut', 'ekspedisi', 'submersible', 'bos', 'spesies', 'adventure']
+  }
+];
+  </script>
+
+  <script>
+(() => {
+  'use strict';
+
+  const games = window.GAME_STATION_GAMES || [];
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasHover = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  const carouselRow = $('#carouselRow');
+  const untukmuSection = $('#untukmuSection');
+  const bentoSection = $('#bentoSection');
+  const bentoTop = $('#bentoTop');
+  const bentoMid = $('#bentoMid');
+  const bentoBot = $('#bentoBot');
+  const filteredSection = $('#filteredSection');
+  const filteredHeading = $('#filteredHeading');
+  const filteredGrid = $('#filteredGrid');
+  const resetFilterBtn = $('#resetFilterBtn');
+
+  const btnHot = $('#btnHot');
+  const btnNew = $('#btnNew');
+  const btnAll = $('#btnAll');
+  const btnSearchToggle = $('#btnSearchToggle');
+  const searchDrawer = $('#searchDrawer');
+  const searchInput = $('#gameSearch');
+  const searchClear = $('#searchClear');
+  const brandHomeBtn = $('#brandHomeBtn');
+
+  const modal = $('#gameModal');
+  const modalBackdrop = $('#modalBackdrop');
+  const modalCard = $('#modalCard');
+  const modalClose = $('#modalClose');
+  const modalImg = $('#modalImg');
+  const modalBadges = $('#modalBadges');
+  const modalTitle = $('#modalTitle');
+  const modalDesc = $('#modalDesc');
+  const modalVersion = $('#modalVersion');
+  const modalDate = $('#modalDate');
+  const modalDev = $('#modalDev');
+  const modalPlatforms = $('#modalPlatforms');
+  const modalPlayBtn = $('#modalPlayBtn');
+
+  let activeGame = null;
+  let savedScroll = 0;
+
+  const normalize = v =>
+    String(v || '')
+      .toLocaleLowerCase('id')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+
+  const formatDate = iso => {
+    if (!iso) return 'Segera';
+    const d = new Date(iso + 'T00:00:00');
+    return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  };
+
+  const gameById = id => games.find(g => g.id === id);
+
+  games.forEach(g => {
+    g._haystack = normalize([
+      g.title,
+      g.developer,
+      g.description,
+      ...(g.genres || []),
+      ...(g.platforms || []),
+      ...(g.keywords || [])
+    ].join(' '));
+  });
+
+  /* Build replay badge SVG (Poki top-left white corner badge) */
+  function createCornerBadge() {
+    const b = document.createElement('span');
+    b.className = 'corner-badge';
+    b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+    return b;
+  }
+
+  /* Attach 3D mouse-follow tilt on desktop */
+  function attachTilt(el) {
+    if (!hasHover) return;
+    el.addEventListener('pointermove', e => {
+      const rect = el.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      if (window.gsap && !reduceMotion) {
+        gsap.to(el, {
+          rotateY: (px - 0.5) * 12,
+          rotateX: -(py - 0.5) * 12,
+          y: -4,
+          duration: 0.24,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
+      }
+    });
+    el.addEventListener('pointerleave', () => {
+      if (window.gsap && !reduceMotion) {
+        gsap.to(el, {
+          rotateX: 0,
+          rotateY: 0,
+          y: 0,
+          duration: 0.5,
+          ease: 'elastic.out(1, 0.6)',
+          overwrite: 'auto'
+        });
+      }
+    });
+  }
+
+  /* Build carousel tile ("Untukmu") */
+  function buildCarouselTile(game) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'carousel-tile';
+    btn.setAttribute('aria-label', 'Buka ' + game.title);
+    const img = new Image();
+    img.src = game.image;
+    img.alt = game.imageAlt || game.title;
+    img.decoding = 'async';
+    btn.append(img, createCornerBadge());
+    btn.addEventListener('click', () => openModal(game));
+    return btn;
+  }
+
+  /* Build square bento tile (1:1 pure thumbnail) */
+  function buildTile(game, extraClass) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'game-tile' + (extraClass ? ' ' + extraClass : '');
+    btn.dataset.id = game.id;
+    btn.setAttribute('aria-label', 'Buka ' + game.title);
+
+    const img = new Image();
+    img.src = game.image;
+    img.alt = game.imageAlt || game.title;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+
+    const label = document.createElement('span');
+    label.className = 'tile-hover-label';
+    label.setAttribute('aria-hidden', 'true');
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = game.title;
+    label.append(titleEl);
+
+    btn.append(img, label);
+    btn.addEventListener('click', () => openModal(game));
+    attachTilt(btn);
+    return btn;
+  }
+
+  /* Render "Untukmu" horizontal strip */
+  const untukmuOrder = ['tideglass', 'turbo-pixel', 'the-hive', 'one-last-seed', 'labirin-lapar', 'tetris', 'manuk-mumbul'];
+  untukmuOrder.forEach(id => {
+    const g = gameById(id);
+    if (g) carouselRow.append(buildCarouselTile(g));
+  });
+
+  /* Render Poki-inspired Bento Mosaic (12 games, 3 full columns, zero gaps) */
+  const topIds = ['pixel-rift', 'space-force', 'last-pixel'];
+  topIds.forEach((id, i) => {
+    const g = gameById(id);
+    if (g) bentoTop.append(buildTile(g, i === 0 ? 'bento-featured' : ''));
+  });
+
+  ['turbo-pixel', 'the-hive', 'tideglass', 'one-last-seed', 'labirin-lapar', 'wasteland-riders'].forEach(id => {
+    const g = gameById(id);
+    if (g) bentoMid.append(buildTile(g));
+  });
+
+  ['itmdir', 'manuk-mumbul', 'tetris'].forEach(id => {
+    const g = gameById(id);
+    if (g) bentoBot.append(buildTile(g));
+  });
+
+  /* Pill mode switching */
+  function setActivePill(activeEl) {
+    [btnHot, btnNew, btnAll].forEach(b => b.classList.toggle('is-active', b === activeEl));
+  }
+
+  function showHome() {
+    setActivePill(btnAll);
+    searchInput.value = '';
+    searchClear.hidden = true;
+    untukmuSection.hidden = false;
+    bentoSection.hidden = false;
+    filteredSection.hidden = true;
+    if (window.gsap && !reduceMotion) {
+      gsap.fromTo([untukmuSection, bentoSection],
+        { opacity: 0.4, y: 12 },
+        { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', clearProps: 'transform,opacity' }
+      );
+    }
+  }
+
+  function showFiltered(title, list) {
+    untukmuSection.hidden = true;
+    bentoSection.hidden = true;
+    filteredSection.hidden = false;
+    filteredHeading.textContent = title;
+    filteredGrid.replaceChildren();
+
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = '<strong>Game tidak ditemukan</strong><p>Coba ketik judul atau genre yang berbeda.</p>';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-white-3d';
+      btn.textContent = 'Tampilkan semua';
+      btn.addEventListener('click', showHome);
+      empty.append(btn);
+      filteredGrid.append(empty);
+      return;
+    }
+
+    list.forEach(g => filteredGrid.append(buildTile(g)));
+    if (window.gsap && !reduceMotion) {
+      gsap.fromTo(filteredGrid.children,
+        { scale: 0.9, opacity: 0, y: 16 },
+        { scale: 1, opacity: 1, y: 0, duration: 0.36, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }
+  }
+
+  btnAll.addEventListener('click', showHome);
+  brandHomeBtn.addEventListener('click', () => { showHome(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  resetFilterBtn.addEventListener('click', showHome);
+
+  btnHot.addEventListener('click', () => {
+    setActivePill(btnHot);
+    const hot = ['pixel-rift', 'space-force', 'labirin-lapar', 'wasteland-riders'].map(gameById).filter(Boolean);
+    showFiltered('Populer', hot);
+  });
+
+  btnNew.addEventListener('click', () => {
+    setActivePill(btnNew);
+    const newest = [...games].sort((a, b) => String(b.releaseDate).localeCompare(String(a.releaseDate)));
+    showFiltered('Terbaru', newest);
+  });
+
+  /* Search drawer toggle */
+  btnSearchToggle.addEventListener('click', () => {
+    const opening = searchDrawer.hidden;
+    searchDrawer.hidden = !opening;
+    btnSearchToggle.setAttribute('aria-expanded', String(opening));
+    btnSearchToggle.classList.toggle('is-active', opening);
+    if (opening) {
+      if (window.gsap && !reduceMotion) {
+        gsap.fromTo(searchDrawer, { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
+      }
+      setTimeout(() => searchInput.focus(), 80);
+    } else if (!searchInput.value.trim()) {
+      showHome();
+    }
+  });
+
+  searchInput.addEventListener('input', () => {
+    const raw = searchInput.value.trim();
+    searchClear.hidden = !raw;
+    if (!raw) {
+      showHome();
+      return;
+    }
+    const words = normalize(raw).split(' ').filter(Boolean);
+    const hits = games.filter(g => words.every(w => g._haystack.includes(w)));
+    showFiltered('Hasil: ' + raw, hits);
+  });
+
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    searchClear.hidden = true;
+    showHome();
+    searchInput.focus();
+  });
+
+  /* Open Quarter Controller (multiplayer mobile gamepad) */
+  function openController() {
+    if (document.getElementById('qgsControllerOverlay')) return;
+    const mountController = () => {
+      if (document.getElementById('qgsControllerOverlay')) return;
+      const overlay = document.createElement('div');
+    overlay.id = 'qgsControllerOverlay';
+    overlay.className = 'qgs-play';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Quarter Controller Multiplayer');
+
+    const frame = document.createElement('iframe');
+    frame.title = 'Quarter Controller';
+    frame.src = 'quarter-controller/controller.html';
+    frame.allow = 'fullscreen; gamepad; autoplay; camera';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'same-origin';
+
+    const exitBtn = document.createElement('button');
+    exitBtn.type = 'button';
+    exitBtn.className = 'qgs-exit';
+    exitBtn.setAttribute('aria-label', 'Tutup controller');
+    exitBtn.textContent = 'TUTUP';
+
+    const closeController = () => {
+      try { frame.src = 'about:blank'; } catch (_) {}
+      overlay.remove();
+      document.documentElement.classList.remove('qgs-locked');
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (_) {}
     };
 
+    exitBtn.addEventListener('click', closeController);
+    overlay.append(frame, exitBtn);
+    document.body.append(overlay);
+    document.documentElement.classList.add('qgs-locked');
+
     try {
-      const container = document.getElementById('game-station-frame');
-      const frame = mountGameCatalog(container);
-      if (!frame) throw new Error('Container iframe tidak ditemukan.');
-      frame.allow = 'fullscreen; gamepad; autoplay; camera';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'same-origin';
-      const baseHref = new URL('./', location.href).href;
-      frame.srcdoc = CATALOG_DOCUMENT.replace('<head>', `<head><base href="${baseHref}">`);
-    } catch (err) {
-      showErr(err && err.message ? err.message : err);
+      const r = overlay.requestFullscreen ? overlay.requestFullscreen() : overlay.webkitRequestFullscreen?.();
+      if (r && typeof r.then === 'function') {
+        r.then(() => {
+          try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch (_) {}
+        }).catch(() => {});
+      }
+    } catch (_) {}
+    };
+
+    if (window.GameStationIntro && typeof window.GameStationIntro.play === 'function') {
+      window.GameStationIntro.play(mountController, {
+        skipCinematic: true,
+        label: 'Ketuk area mana saja untuk membuka Quarter Controller dalam mode layar penuh dan landscape.'
+      });
+    } else {
+      mountController();
     }
+  }
+
+  $('#btnController')?.addEventListener('click', openController);
+  $('#btnControllerTag')?.addEventListener('click', openController);
+
+  $('#backQuarter')?.addEventListener('click', () => {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'quarter:leave-game-station' }, '*');
+    } else {
+      location.href = '../index.html';
+    }
+  });
+
+  /* Modal / Android Bottom Sheet */
+  function openModal(game) {
+    activeGame = game;
+    modalImg.src = game.image;
+    modalImg.alt = game.imageAlt || game.title;
+    modalTitle.textContent = game.title;
+    modalDesc.textContent = game.description;
+    modalVersion.textContent = game.version;
+    modalDate.textContent = formatDate(game.releaseDate);
+    modalDev.textContent = game.developer;
+    modalPlatforms.textContent = (game.platforms || []).join(', ');
+
+    modalBadges.replaceChildren();
+    const s = document.createElement('span');
+    s.className = 'pill-white';
+    s.textContent = 'Tersedia';
+    modalBadges.append(s);
+    (game.genres || []).forEach(g => {
+      const chip = document.createElement('span');
+      chip.className = 'pill-blue';
+      chip.textContent = g;
+      modalBadges.append(chip);
+    });
+
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+
+    if (window.gsap && !reduceMotion) {
+      gsap.killTweensOf([modalBackdrop, modalCard]);
+      gsap.fromTo(modalBackdrop, { opacity: 0 }, { opacity: 1, duration: 0.24 });
+      gsap.fromTo(modalCard,
+        { y: 64, opacity: 0, scale: 0.97 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.38, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+    modalClose.focus({ preventScroll: true });
+  }
+
+  function closeModal(immediate) {
+    if (modal.hidden) return;
+    const finish = () => {
+      modal.hidden = true;
+      document.body.classList.remove('modal-open');
+      activeGame = null;
+    };
+    if (immediate || !window.gsap || reduceMotion) {
+      finish();
+      return;
+    }
+    gsap.killTweensOf([modalBackdrop, modalCard]);
+    gsap.to(modalBackdrop, { opacity: 0, duration: 0.2 });
+    gsap.to(modalCard, { y: 56, opacity: 0, duration: 0.22, ease: 'power2.in', onComplete: finish });
+  }
+
+  modalClose.addEventListener('click', () => closeModal(false));
+  modalBackdrop.addEventListener('click', () => closeModal(false));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal(false);
+  });
+
+  modalPlayBtn.addEventListener('click', () => {
+    if (!activeGame) return;
+    const game = activeGame;
+    const launch = window[game.launcher];
+    if (typeof launch !== 'function') {
+      alert('Launcher untuk ' + game.title + ' belum termuat. Muat ulang halaman lalu coba lagi.');
+      return;
+    }
+    savedScroll = window.scrollY;
+    closeModal(true);
+    launch();
+  });
+
+  new MutationObserver(() => {
+    if (!document.body.className.includes('playing-')) {
+      requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  /* GSAP Motion Entrance + Background Ambient Drift */
+  if (window.gsap && !reduceMotion) {
+    if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+    gsap.from('#pillNav', { y: -24, opacity: 0, duration: 0.55, ease: 'back.out(1.25)' });
+    gsap.from('#untukmuSection .section-title', { y: 12, opacity: 0, duration: 0.4, delay: 0.12 });
+    gsap.from('.carousel-tile', {
+      x: 24,
+      opacity: 0,
+      scale: 0.9,
+      duration: 0.48,
+      stagger: 0.06,
+      delay: 0.16,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity'
+    });
+    gsap.from('#bentoSection .game-tile', {
+      y: 28,
+      scale: 0.9,
+      opacity: 0,
+      rotateX: 12,
+      duration: 0.55,
+      stagger: { amount: 0.38, from: 'start' },
+      delay: 0.24,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity'
+    });
+
+    gsap.to('.facet-1', { y: 18, rotate: 6, duration: 6.5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    gsap.to('.facet-2', { y: -22, rotate: -5, duration: 7.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    gsap.to('.facet-3', { y: 14, rotate: -4, duration: 7.1, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    gsap.to('.facet-4', { y: -16, rotate: 7, duration: 8.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  }
+})();
   </script>
+
+  <script src="intro.js"></script>
+  <script src="frame-launcher.js"></script>
+  <script src="i think my dream is real/i think my dream is real.js"></script>
 </body>
 </html>

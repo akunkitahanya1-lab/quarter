@@ -1,0 +1,67 @@
+name: Extract and Replace Quarter Game Station
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'game.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify game.zip exists
+        run: |
+          if [ ! -f "game.zip" ]; then
+            echo "ERROR: File game.zip tidak ditemukan di root repository."
+            exit 1
+          fi
+
+      - name: Replace old files with extracted game.zip
+        run: |
+          set -e
+          mkdir -p /tmp/qgs_extract
+          unzip -o -q game.zip -d /tmp/qgs_extract
+
+          # Hapus semua file & folder lama kecuali .git, .github, dan game.zip
+          find . -mindepth 1 -maxdepth 1 \
+            ! -name '.git' \
+            ! -name '.github' \
+            ! -name 'game.zip' \
+            -exec rm -rf {} +
+
+          # Jika ZIP membungkus semuanya di dalam folder "game/", pindahkan isinya ke root
+          if [ -d "/tmp/qgs_extract/game" ]; then
+            cp -a /tmp/qgs_extract/game/. ./
+          else
+            cp -a /tmp/qgs_extract/. ./
+          fi
+
+          # Hapus file zip agar repository tetap ringan dan bersih
+          rm -f game.zip
+          rm -rf /tmp/qgs_extract
+
+          echo "Isi root setelah ekstrak:"
+          ls -la
+
+      - name: Commit and push extracted site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan untuk di-commit."
+            exit 0
+          fi
+          git commit -m "Deploy Quarter Game Station from game.zip"
+          git push origin main

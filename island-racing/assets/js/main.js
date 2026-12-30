@@ -108,7 +108,7 @@ populate();
 
 function makeControllerUrl(code) {
   try {
-    const u = new URL('../quarter-controller/controller.html', location.href);
+    const u = new URL('../quarter-controller/controller.html', document.baseURI || location.href);
     u.searchParams.set('game', 'island-racing');
     u.searchParams.set('room', formatGamePin(code));
     return u.href;

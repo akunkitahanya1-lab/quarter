@@ -32,6 +32,9 @@
     launchTheHive:         { id: 'the-hive',         title: 'The Hive',         dir: 'the-hive',      bg: '#080a0f',
       head: "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap\"><link rel=\"stylesheet\" href=\"Game.css\"><script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\\/script>",
       body: '', script: 'TheHive.js' },
+    launchIslandRacing:    { id: 'island-racing',    title: 'Island Racing',    dir: 'island-racing', bg: '#2b8ff0',
+      head: "<meta name=\"theme-color\" content=\"#2b8ff0\"><link rel=\"stylesheet\" href=\"assets/css/main.css\"><link rel=\"stylesheet\" href=\"assets/css/menu.css\"><link rel=\"stylesheet\" href=\"assets/css/solo.css\"><link rel=\"stylesheet\" href=\"assets/css/premium.css\"><script src=\"https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js\"><\\/script>",
+      body: '', script: 'IslandRacing.js' },
     launchTideglass:       { id: 'tideglass',        title: 'Tideglass',        dir: 'tideglass',     bg: '#041526',
       head: "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap\"><link rel=\"stylesheet\" href=\"Game.css\"><script src=\"https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js\"><\\/script>",
       body: '', script: 'Tideglass.js' }

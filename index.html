@@ -34,31 +34,54 @@
       display: block;
       background: #061734;
     }
+    #qgs-error {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #061734;
+      color: #eef4ff;
+      z-index: 9999;
+    }
+    #qgs-error-card {
+      max-width: 480px;
+      width: 100%;
+      background: #0e244c;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <div id="game-station-frame" aria-label="Quarter Game Station"></div>
+  <div id="qgs-error" role="alert"><div id="qgs-error-card"><strong>Gagal memuat katalog</strong><p id="qgs-error-msg"></p></div></div>
 
   <script type="module">
-    import { mountGameCatalog } from './catalog.js';
+    import { CATALOG_DOCUMENT, mountGameCatalog } from './catalog.js';
 
-    const container = document.getElementById('game-station-frame');
-    const frame = mountGameCatalog(container);
+    const showErr = (msg) => {
+      const box = document.getElementById('qgs-error');
+      const el = document.getElementById('qgs-error-msg');
+      if (el) el.textContent = String(msg);
+      if (box) box.style.display = 'flex';
+    };
 
-    if (frame) {
+    try {
+      const container = document.getElementById('game-station-frame');
+      const frame = mountGameCatalog(container);
+      if (!frame) throw new Error('Container iframe tidak ditemukan.');
       frame.allow = 'fullscreen; gamepad; autoplay; camera';
       frame.allowFullscreen = true;
       frame.referrerPolicy = 'same-origin';
-
-      // Ekstrak isi CATALOG_DOCUMENT langsung dari modul catalog.js agar semua path relatif mengarah ke root "/"
-      const res = await fetch('./catalog.js');
-      const code = await res.text();
-      const match = code.match(/const CATALOG_DOCUMENT = (".*?");/s);
-      if (match) {
-        const htmlDoc = JSON.parse(match[1]);
-        const baseHref = new URL('./', location.href).href;
-        frame.srcdoc = htmlDoc.replace('<head>', `<head><base href="${baseHref}">`);
-      }
+      const baseHref = new URL('./', location.href).href;
+      frame.srcdoc = CATALOG_DOCUMENT.replace('<head>', `<head><base href="${baseHref}">`);
+    } catch (err) {
+      showErr(err && err.message ? err.message : err);
     }
   </script>
 </body>

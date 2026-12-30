@@ -99,7 +99,7 @@
 
     frame = document.createElement('iframe');
     frame.title = game.title;
-    frame.allow = 'fullscreen; gamepad; autoplay';
+    frame.allow = 'fullscreen; gamepad; autoplay; camera';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'same-origin';
     frame.srcdoc = buildDoc(game);

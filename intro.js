@@ -773,9 +773,50 @@
 
     if (isPhone && !isLandscape()) {
       overlay.classList.add('qgs-waiting');
+      orientationHandler = () => {
+        if (!active || cinematicStarted) return;
+        if (isLandscape()) {
+          startCinematic(done, opts);
+        }
+      };
+      window.addEventListener('resize', orientationHandler);
+      window.addEventListener('orientationchange', orientationHandler);
+      if (screen.orientation && screen.orientation.addEventListener) {
+        screen.orientation.addEventListener('change', orientationHandler);
+      }
+      return;
+    }
+
+    startCinematic(done, opts);
+  }
+
+  function play(onComplete, opts) {
+    if (active) return;
+    active = true;
+    cinematicStarted = false;
+    gateAccepted = false;
+    clearTimers();
+
+    addStyle();
+
+    const old = document.getElementById('qgs-intro');
+    if (old) old.remove();
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = markup.trim();
+    overlay = wrap.firstElementChild;
+    overlay.classList.add('qgs-gate');
+    document.body.appendChild(overlay);
+
+    document.documentElement.classList.add('qgs-lock');
+    document.body.classList.add('qgs-lock');
 
     const tapGate = overlay.querySelector('#qgsTapGate');
-    tapGate.addEventListener('click', () => proceedAfterGate(onComplete, opts));
+    if (tapGate) {
+      tapGate.addEventListener('click', () => proceedAfterGate(onComplete, opts));
+    } else {
+      proceedAfterGate(onComplete, opts);
+    }
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {

@@ -1041,6 +1041,69 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
+
+    .card-ribbon.saved {
+      left: auto;
+      right: 9px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+    }
+
+    .dl-panel {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f3f7fe;
+      border: 1px solid #d7e3f7;
+    }
+
+    .dl-panel.show {
+      display: block;
+    }
+
+    .dl-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .dl-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #dbe6f7;
+      overflow: hidden;
+    }
+
+    .dl-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.2s ease;
+    }
+
+    .dl-status {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .btn-del {
+      flex: 0 0 auto !important;
+      min-width: auto !important;
+      padding: 10px 14px;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fecdd3;
+      box-shadow: 0 3px 0 #fda4af;
+    }
+
     /* Responsive */
     @media (max-width: 960px) {
       .hero {
@@ -1335,15 +1398,29 @@
           <div class="detail-box"><span>Versi</span><strong id="modalVer">-</strong></div>
           <div class="detail-box"><span>Rilis</span><strong id="modalDate">-</strong></div>
         </div>
+        <div class="dl-panel" id="modalDlPanel">
+          <div class="dl-label-row">
+            <span id="modalDlText">Mengunduh paket game...</span>
+            <span id="modalDlPct">0%</span>
+          </div>
+          <div class="dl-track"><div class="dl-fill" id="modalDlFill"></div></div>
+          <div class="dl-status" id="modalDlStatus">Menyiapkan cache lokal agar game berjalan tanpa lag.</div>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn-3d btn-sky" id="modalPlayBtn">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.5v13l10.5-6.5L8 5.5z"/>
             </svg>
-            <span>Main Sekarang</span>
+            <span id="modalPlayLabel">Main Sekarang</span>
+          </button>
+          <button type="button" class="btn-3d btn-white" id="modalStreamBtn" style="display:none">
+            <span>Main Langsung</span>
+          </button>
+          <button type="button" class="btn-3d btn-del" id="modalDelBtn" style="display:none">
+            <span>Hapus</span>
           </button>
           <a class="btn-3d btn-white" id="modalCtrlBtn" href="quarter-controller/controller.html" style="display:none">
-            <span>Buka Controller</span>
+            <span>Controller</span>
           </a>
         </div>
       </div>
@@ -1582,6 +1659,8 @@ window.GAME_STATION_GAMES = [
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js" defer></script>
+  <script src="game-manifest.js" defer></script>
+  <script src="offline-manager.js" defer></script>
   <script src="intro.js" defer></script>
   <script src="frame-launcher.js" defer></script>
   <script src="i think my dream is real/i think my dream is real.js" defer></script>
@@ -1609,10 +1688,19 @@ window.GAME_STATION_GAMES = [
     const modalVer = document.getElementById('modalVer');
     const modalDate = document.getElementById('modalDate');
     const modalPlayBtn = document.getElementById('modalPlayBtn');
+    const modalPlayLabel = document.getElementById('modalPlayLabel');
+    const modalStreamBtn = document.getElementById('modalStreamBtn');
+    const modalDelBtn = document.getElementById('modalDelBtn');
     const modalCtrlBtn = document.getElementById('modalCtrlBtn');
+    const modalDlPanel = document.getElementById('modalDlPanel');
+    const modalDlText = document.getElementById('modalDlText');
+    const modalDlPct = document.getElementById('modalDlPct');
+    const modalDlFill = document.getElementById('modalDlFill');
+    const modalDlStatus = document.getElementById('modalDlStatus');
 
     let activeFilter = 'all';
     let selectedGame = null;
+    let isDownloading = false;
 
     function launchGame(game) {
       if (!game) return;
@@ -1623,8 +1711,33 @@ window.GAME_STATION_GAMES = [
       }
     }
 
+    function syncModalButtons(game) {
+      const off = window.QGSOffline;
+      const info = off ? off.getInfo(game.id) : { sizeBytes: 0 };
+      const sizeStr = off ? off.formatSize(info.sizeBytes) : '';
+      const saved = off ? off.isDownloaded(game.id) : true;
+
+      modalDlPanel.classList.remove('show');
+      modalDlFill.style.width = '0%';
+      modalDlPct.textContent = '0%';
+      modalPlayBtn.disabled = false;
+
+      if (saved) {
+        modalPlayBtn.className = 'btn-3d btn-mint';
+        modalPlayLabel.textContent = 'Main Sekarang (Offline)';
+        modalStreamBtn.style.display = 'none';
+        modalDelBtn.style.display = 'inline-flex';
+      } else {
+        modalPlayBtn.className = 'btn-3d btn-sky';
+        modalPlayLabel.textContent = sizeStr ? 'Unduh (' + sizeStr + ')' : 'Unduh Game';
+        modalStreamBtn.style.display = 'inline-flex';
+        modalDelBtn.style.display = 'none';
+      }
+    }
+
     function openModal(game) {
       selectedGame = game;
+      isDownloading = false;
       modalImg.src = game.image;
       modalImg.alt = game.imageAlt || game.title;
       modalTitle.textContent = game.title;
@@ -1648,6 +1761,15 @@ window.GAME_STATION_GAMES = [
         modalMeta.appendChild(pin);
       }
 
+      if (window.QGSOffline && window.QGSOffline.isDownloaded(game.id)) {
+        const savedChip = document.createElement('span');
+        savedChip.className = 'meta-chip';
+        savedChip.style.background = '#e6faf3';
+        savedChip.style.color = '#047857';
+        savedChip.textContent = 'Tersimpan Offline';
+        modalMeta.appendChild(savedChip);
+      }
+
       if (game.controllerUrl) {
         modalCtrlBtn.href = game.controllerUrl;
         modalCtrlBtn.style.display = 'inline-flex';
@@ -1655,6 +1777,7 @@ window.GAME_STATION_GAMES = [
         modalCtrlBtn.style.display = 'none';
       }
 
+      syncModalButtons(game);
       modal.classList.add('open');
       if (window.Motion && window.Motion.animate) {
         window.Motion.animate(modalCard, { opacity: [0, 1], scale: [0.92, 1], y: [18, 0] }, { duration: 0.28, easing: 'ease-out' });
@@ -1666,7 +1789,59 @@ window.GAME_STATION_GAMES = [
     function closeModal() {
       modal.classList.remove('open');
       selectedGame = null;
+      isDownloading = false;
     }
+
+    modalPlayBtn.addEventListener('click', async () => {
+      if (!selectedGame || isDownloading) return;
+      const off = window.QGSOffline;
+      if (!off || off.isDownloaded(selectedGame.id)) {
+        launchGame(selectedGame);
+        return;
+      }
+
+      isDownloading = true;
+      modalPlayBtn.disabled = true;
+      modalStreamBtn.style.display = 'none';
+      modalDlPanel.classList.add('show');
+      modalDlText.textContent = 'Mengunduh ' + selectedGame.title + '...';
+      modalDlStatus.textContent = 'Menyimpan file ke cache lokal agar main lebih lancar tanpa lag.';
+
+      const res = await off.downloadGame(selectedGame.id, (pct, done, total) => {
+        modalDlFill.style.width = pct + '%';
+        modalDlPct.textContent = pct + '%';
+        modalDlStatus.textContent = 'Menyimpan file ' + done + ' dari ' + total + '...';
+      });
+
+      isDownloading = false;
+      if (res && res.ok) {
+        modalDlText.textContent = 'Unduhan selesai';
+        modalDlFill.style.width = '100%';
+        modalDlPct.textContent = '100%';
+        modalDlStatus.textContent = 'Game siap dimainkan dari cache lokal.';
+        renderGames();
+        if (selectedGame) {
+          syncModalButtons(selectedGame);
+        }
+      } else {
+        modalPlayBtn.disabled = false;
+        modalStreamBtn.style.display = 'inline-flex';
+        modalDlText.textContent = 'Gagal mengunduh';
+        modalDlStatus.textContent = (res && res.error) || 'Terjadi kendala jaringan. Kamu tetap bisa memilih Main Langsung.';
+      }
+    });
+
+    modalStreamBtn.addEventListener('click', () => {
+      if (!selectedGame || isDownloading) return;
+      launchGame(selectedGame);
+    });
+
+    modalDelBtn.addEventListener('click', async () => {
+      if (!selectedGame || !window.QGSOffline) return;
+      await window.QGSOffline.removeGame(selectedGame.id);
+      renderGames();
+      syncModalButtons(selectedGame);
+    });
 
     function createCard(game) {
       const btn = document.createElement('button');
@@ -1677,16 +1852,19 @@ window.GAME_STATION_GAMES = [
       btn.style.setProperty('--accent-soft', acc.soft);
       btn.style.setProperty('--accent-ink', acc.ink);
 
-      const ribbon = game.pinPrefix
+      const ribbonLeft = game.pinPrefix
         ? '<span class="card-ribbon multi">PIN: ' + game.pinPrefix + '</span>'
         : (game.genres && game.genres[0] === '3D' ? '<span class="card-ribbon">3D</span>' : '');
+      const saved = window.QGSOffline && window.QGSOffline.isDownloaded(game.id);
+      const ribbonRight = saved ? '<span class="card-ribbon saved">SIAP</span>' : '';
 
       const primaryGenre = (game.genres && game.genres[0]) || 'Game';
 
       btn.innerHTML =
         '<div class="card-thumb">' +
           '<img src="' + game.image + '" alt="' + (game.imageAlt || game.title) + '" loading="lazy">' +
-          ribbon +
+          ribbonLeft +
+          ribbonRight +
         '</div>' +
         '<div class="card-info">' +
           '<h3 class="card-title">' + game.title + '</h3>' +
@@ -1762,7 +1940,6 @@ window.GAME_STATION_GAMES = [
     modalClose.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
-    modalPlayBtn.addEventListener('click', () => launchGame(selectedGame));
 
     const islandGame = games.find((g) => g.id === 'island-racing');
     document.getElementById('spotlightPlayBtn').addEventListener('click', () => launchGame(islandGame));

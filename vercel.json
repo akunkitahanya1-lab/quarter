@@ -1,0 +1,12 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "fullscreen=(self), gamepad=(self), camera=(self)" }
+      ]
+    }
+  ]
+}

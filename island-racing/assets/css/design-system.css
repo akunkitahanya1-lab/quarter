@@ -1,0 +1,1989 @@
+/* ============================================================================
+   ISLAND RACING — TROPICAL PREMIUM RACING DESIGN SYSTEM
+   Unified tokens, navigation rail layout, hybrid navy panels, typography,
+   automotive showroom styling, HUD polish, and responsive breakpoints.
+   Loaded last to unify every existing screen without breaking DOM IDs or JS.
+   ============================================================================ */
+
+:root {
+  /* Primary Palette */
+  --ir-navy-deep: #071426;
+  --ir-navy: #0B1E36;
+  --ir-ocean: #123B5D;
+  --ir-blue: #318BE8;
+  --ir-blue-hover: #4A9EF2;
+  --ir-blue-soft: rgba(49, 139, 232, 0.16);
+  --ir-silver: #BFC9D5;
+  --ir-white: #F4F7FA;
+  --ir-muted: #8190A3;
+
+  /* Surfaces & Borders */
+  --ir-surface: rgba(11, 30, 54, 0.78);
+  --ir-surface-deep: rgba(7, 20, 38, 0.86);
+  --ir-surface-solid: #0B1E36;
+  --ir-border: rgba(191, 201, 213, 0.16);
+  --ir-border-strong: rgba(191, 201, 213, 0.30);
+  --ir-border-active: rgba(49, 139, 232, 0.82);
+
+  /* Typography */
+  --ir-font-ui: 'Poppins', system-ui, -apple-system, sans-serif;
+  --ir-font-display: 'Titan One', 'Poppins', system-ui, sans-serif;
+
+  /* Spacing Scale */
+  --ir-space-1: 4px;
+  --ir-space-2: 8px;
+  --ir-space-3: 12px;
+  --ir-space-4: 16px;
+  --ir-space-5: 24px;
+  --ir-space-6: 32px;
+
+  /* Radii */
+  --ir-radius-sm: 6px;
+  --ir-radius-md: 10px;
+  --ir-radius-lg: 14px;
+  --ir-radius-pill: 999px;
+
+  /* Shadows */
+  --ir-shadow-panel: 0 20px 48px rgba(3, 10, 22, 0.56);
+  --ir-shadow-btn: 0 6px 18px rgba(3, 10, 22, 0.38);
+  --ir-shadow-focus: 0 0 0 2px var(--ir-navy-deep), 0 0 0 4px var(--ir-blue);
+
+  /* Motion */
+  --ir-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ir-t-fast: 150ms;
+  --ir-t-med: 260ms;
+
+  /* Layout Metrics */
+  --ir-rail-w: clamp(196px, 21vw, 248px);
+}
+
+/* Base Normalization */
+html, body, #app {
+  background: var(--ir-navy-deep) !important;
+  color: var(--ir-white) !important;
+  font-family: var(--ir-font-ui) !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+button, select, input {
+  font-family: var(--ir-font-ui) !important;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: none !important;
+  box-shadow: var(--ir-shadow-focus) !important;
+}
+
+/* ============================================================================
+   1. MAIN MENU — NAVIGATION RAIL + CENTER 3D STAGE + CLEAN CHROME
+   ============================================================================ */
+#menuScreen {
+  background: var(--ir-navy-deep) !important;
+}
+
+#menuScreen::before {
+  background:
+    linear-gradient(90deg, rgba(7, 20, 38, 0.62) 0%, rgba(7, 20, 38, 0.16) 28%, rgba(7, 20, 38, 0.04) 58%, rgba(7, 20, 38, 0.42) 100%),
+    linear-gradient(180deg, rgba(7, 20, 38, 0.34) 0%, transparent 24%, transparent 74%, rgba(7, 20, 38, 0.42) 100%) !important;
+}
+
+/* Top Brand Emblem anchored cleanly to the right of the slim rail (and clear of X) */
+#menuScreen .logo {
+  position: absolute !important;
+  top: max(18px, env(safe-area-inset-top)) !important;
+  left: calc(var(--ir-rail-w) + max(24px, env(safe-area-inset-left))) !important;
+  right: auto !important;
+  z-index: 6 !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
+#menuScreen .ir-logo-wrap {
+  gap: 8px !important;
+  transform: rotate(-1.5deg) !important;
+}
+#menuScreen .ir-logo-svg {
+  width: clamp(168px, 22vw, 280px) !important;
+  height: auto !important;
+}
+#menuScreen .ir-flag {
+  width: clamp(32px, 4.2vw, 48px) !important;
+}
+
+/* LEFT NAVIGATION RAIL */
+#menuScreen .menu-list,
+#menuScreen .ir-nav {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  transform: none !important;
+  width: var(--ir-rail-w) !important;
+  height: 100% !important;
+  padding: max(68px, calc(env(safe-area-inset-top) + 56px)) var(--ir-space-4) max(22px, env(safe-area-inset-bottom)) max(var(--ir-space-4), env(safe-area-inset-left)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  background: linear-gradient(180deg, rgba(7, 20, 38, 0.88) 0%, rgba(11, 30, 54, 0.82) 100%) !important;
+  border-right: 1px solid var(--ir-border) !important;
+  backdrop-filter: blur(14px) !important;
+  z-index: 10 !important;
+  box-shadow: 12px 0 36px rgba(3, 10, 22, 0.42) !important;
+}
+
+/* Strictly 4 core buttons on the rail */
+#menuScreen #trackBtn,
+#menuScreen #createRoomBtn,
+#menuScreen #boardBtn,
+#menuScreen #exitBtn {
+  display: none !important;
+}
+
+/* Unified Rail Button Styling */
+#menuScreen .menu-list .pbtn,
+#menuScreen .menu-list .ir-rbtn {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 12px 16px !important;
+  margin: 0 !important;
+  border-radius: var(--ir-radius-md) !important;
+  border: 1px solid var(--ir-border) !important;
+  background: rgba(18, 59, 93, 0.28) !important;
+  color: var(--ir-white) !important;
+  transform: none !important;
+  box-shadow: none !important;
+  transition: background var(--ir-t-fast) var(--ir-ease), border-color var(--ir-t-fast) var(--ir-ease), transform var(--ir-t-fast) var(--ir-ease), color var(--ir-t-fast) var(--ir-ease) !important;
+  overflow: hidden !important;
+}
+
+/* Subtle electric-blue left active bar (replaces chunky stripes/checkers) */
+#menuScreen .menu-list .pbtn::before,
+#menuScreen .menu-list .ir-rbtn::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 8px !important;
+  bottom: 8px !important;
+  width: 3px !important;
+  border-radius: 999px !important;
+  background: var(--ir-blue) !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+  transition: opacity var(--ir-t-fast) var(--ir-ease) !important;
+}
+#menuScreen .menu-list .pbtn::after,
+#menuScreen .menu-list .ir-rbtn::after {
+  display: none !important;
+}
+
+/* Primary action: PLAY RACE */
+#menuScreen .menu-list #playBtn,
+#menuScreen .menu-list .ir-rbtn.is-primary {
+  min-height: 54px !important;
+  background: var(--ir-blue) !important;
+  border-color: rgba(244, 247, 250, 0.34) !important;
+  box-shadow: 0 10px 24px rgba(49, 139, 232, 0.32) !important;
+}
+#menuScreen .menu-list #playBtn::before,
+#menuScreen .menu-list .ir-rbtn.is-primary::before {
+  opacity: 1 !important;
+  background: var(--ir-white) !important;
+}
+#menuScreen .menu-list #playBtn:hover {
+  background: var(--ir-blue-hover) !important;
+  border-color: rgba(244, 247, 250, 0.55) !important;
+  transform: translateX(3px) !important;
+}
+
+/* Secondary actions hover */
+#menuScreen .menu-list .pbtn:hover,
+#menuScreen .menu-list .ir-rbtn:hover {
+  background: rgba(49, 139, 232, 0.16) !important;
+  border-color: var(--ir-border-active) !important;
+  transform: translateX(3px) !important;
+  filter: none !important;
+}
+#menuScreen .menu-list .pbtn:hover::before,
+#menuScreen .menu-list .ir-rbtn:hover::before {
+  opacity: 1 !important;
+}
+#menuScreen .menu-list .pbtn:active,
+#menuScreen .menu-list .ir-rbtn:active {
+  transform: translateX(1px) scale(0.99) !important;
+}
+
+/* EXIT subtle separation at bottom */
+#menuScreen .menu-list #qgsMenuExitBtn,
+#menuScreen .menu-list .ir-rbtn.is-exit {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin-top: 12px !important;
+  background: rgba(7, 20, 38, 0.55) !important;
+  border-color: rgba(191, 201, 213, 0.16) !important;
+  color: var(--ir-silver) !important;
+}
+#menuScreen .menu-list #qgsMenuExitBtn::before {
+  background: var(--ir-silver) !important;
+}
+
+/* Un-skew smooth icons & labels inside rail */
+#menuScreen .menu-list .ico,
+#menuScreen .menu-list .ir-ico-smooth {
+  transform: none !important;
+  width: 20px !important;
+  height: 20px !important;
+  color: var(--ir-silver) !important;
+  filter: none !important;
+}
+#menuScreen .menu-list #playBtn .ico {
+  color: var(--ir-white) !important;
+}
+#menuScreen .menu-list #qgsMenuExitBtn .ico {
+  color: var(--ir-muted) !important;
+}
+#menuScreen .menu-list .ico svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+#menuScreen .menu-list .pbtn > span,
+#menuScreen .menu-list .ir-rbtn-label {
+  transform: none !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0.08em !important;
+  color: var(--ir-white) !important;
+  text-shadow: none !important;
+}
+#menuScreen .menu-list #playBtn > span {
+  font-weight: 700 !important;
+}
+#menuScreen .menu-list #qgsMenuExitBtn > span {
+  color: var(--ir-silver) !important;
+}
+
+/* Active Selection Chip (bottom-right telemetry badge) */
+#menuScreen .sel-chip {
+  position: absolute !important;
+  right: max(22px, env(safe-area-inset-right)) !important;
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  left: auto !important;
+  top: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  padding: 10px 18px !important;
+  border-radius: var(--ir-radius-md) !important;
+  background: var(--ir-surface-deep) !important;
+  border: 1px solid var(--ir-border) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow: var(--ir-shadow-btn) !important;
+  font-family: var(--ir-font-ui) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.1em !important;
+  color: var(--ir-muted) !important;
+  z-index: 6 !important;
+}
+#menuScreen .sel-chip b {
+  display: block !important;
+  margin-top: 2px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+  color: var(--ir-white) !important;
+}
+#menuScreen .version {
+  display: none !important;
+}
+
+/* Hide rail, logo, and chip cleanly when Mode Select / Solo Setup opens */
+#menuScreen.mode-select-open .logo,
+#menuScreen.mode-select-open .menu-list,
+#menuScreen.mode-select-open .ir-nav,
+#menuScreen.mode-select-open .sel-chip {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ============================================================================
+   2. LOADING SCREEN — COHESIVE NAVY / ELECTRIC BLUE MOTORSPORT THEME
+   ============================================================================ */
+.ir-loader {
+  background: var(--ir-navy-deep) !important;
+}
+.ir-loader-bg {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 45%, rgba(49, 139, 232, 0.16), transparent 68%),
+    linear-gradient(180deg, #071426 0%, #0B1E36 56%, #071426 100%) !important;
+}
+.ir-loader-card {
+  background: var(--ir-surface) !important;
+  border: 1px solid var(--ir-border) !important;
+  border-radius: var(--ir-radius-lg) !important;
+  box-shadow: var(--ir-shadow-panel) !important;
+}
+.ir-loader-badge {
+  background: var(--ir-blue-soft) !important;
+  border: 1px solid var(--ir-border-active) !important;
+  color: var(--ir-white) !important;
+}
+.ir-loader-fill {
+  background: linear-gradient(90deg, var(--ir-ocean) 0%, var(--ir-blue) 68%, #7FC1FF 100%) !important;
+  box-shadow: 0 0 14px rgba(49, 139, 232, 0.55) !important;
+}
+.ir-loader-title em {
+  color: var(--ir-blue) !important;
+  -webkit-text-fill-color: var(--ir-blue) !important;
+  text-shadow: 0 3px 0 #071426 !important;
+}
+.ir-loader-status {
+  color: var(--ir-silver) !important;
+}
+.ir-loader-sub {
+  color: var(--ir-muted) !important;
+}
+
+/* ============================================================================
+   3. MODE SELECT (#sheetMode) — PREMIUM BLUE 3D CARDS
+   ============================================================================ */
+#sheetMode {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(49, 139, 232, 0.16), transparent 68%),
+    rgba(7, 20, 38, 0.88) !important;
+}
+.ir-mode-heading {
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  color: var(--ir-white) !important;
+}
+.ir-mode-back {
+  background: var(--ir-surface) !important;
+  border: 1px solid var(--ir-border-strong) !important;
+  color: var(--ir-white) !important;
+  border-radius: var(--ir-radius-pill) !important;
+  padding: 9px 20px !important;
+}
+.ir-mode-back:hover {
+  background: var(--ir-blue-soft) !important;
+  border-color: var(--ir-blue) !important;
+}
+.ir-mode-card {
+  background: linear-gradient(180deg, rgba(18, 59, 93, 0.55) 0%, var(--ir-navy) 100%) !important;
+  border: 1px solid var(--ir-border-strong) !important;
+  border-radius: var(--ir-radius-lg) !important;
+  box-shadow: var(--ir-shadow-panel) !important;
+}
+.ir-mode-card:hover {
+  border-color: var(--ir-blue) !important;
+  box-shadow: 0 22px 44px rgba(3, 10, 22, 0.65), 0 0 0 1px rgba(49, 139, 232, 0.35) !important;
+}
+.ir-mode-stage {
+  border-bottom: 1px solid var(--ir-border) !important;
+}
+.ir-mode-pill {
+  background: rgba(7, 20, 38, 0.72) !important;
+  border: 1px solid rgba(191, 201, 213, 0.28) !important;
+  color: var(--ir-white) !important;
+}
+.ir-mode-meta h3 {
+  font-weight: 700 !important;
+  color: var(--ir-white) !important;
+}
+.ir-mode-meta p {
+  color: var(--ir-silver) !important;
+}
+
+/* ============================================================================
+   4. UNIFIED HYBRID PANELS (GARAGE, SOLO SETUP, TRACKS, BOARD, SETTINGS)
+   ============================================================================ */
+.sheet {
+  background: rgba(7, 20, 38, 0.72) !important;
+  backdrop-filter: blur(10px) !important;
+}
+.sheet .panel {
+  background: var(--ir-surface) !important;
+  border: 1px solid var(--ir-border) !important;
+  border-radius: var(--ir-radius-lg) !important;
+  box-shadow: var(--ir-shadow-panel) !important;
+  color: var(--ir-white) !important;
+}
+.sheet .p-head {
+  background: var(--ir-surface-deep) !important;
+  border-bottom: 1px solid var(--ir-border) !important;
+  padding: 14px 20px !important;
+}
+.sheet .p-head h2 {
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  letter-spacing: 0.12em !important;
+  color: var(--ir-white) !important;
+  text-shadow: none !important;
+}
+.sheet .gar-brand {
+  color: var(--ir-blue) !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.18em !important;
+}
+.sheet .p-body {
+  background: transparent !important;
+  color: var(--ir-white) !important;
+}
+
+/* Unified Buttons inside Panels */
+.sheet .pbtn,
+.mp-setup-card button,
+.lobby-card button,
+#sPausePanel button,
+#sResult button {
+  border-radius: var(--ir-radius-md) !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border: 1px solid var(--ir-border-strong) !important;
+  background: rgba(18, 59, 93, 0.45) !important;
+  color: var(--ir-white) !important;
+  transition: background var(--ir-t-fast) var(--ir-ease), border-color var(--ir-t-fast) var(--ir-ease), transform var(--ir-t-fast) var(--ir-ease) !important;
+}
+.sheet .pbtn:hover,
+.mp-setup-card button:hover,
+.lobby-card button:hover,
+#sPausePanel button:hover,
+#sResult button:hover {
+  background: var(--ir-blue-soft) !important;
+  border-color: var(--ir-blue) !important;
+}
+.sheet .pbtn.c-green,
+.sheet .pbtn.c-coral,
+#gSelect,
+#startRaceBtn,
+#soloStartBtn {
+  background: var(--ir-blue) !important;
+  border-color: rgba(244, 247, 250, 0.35) !important;
+  color: var(--ir-white) !important;
+}
+.sheet .pbtn.c-green:hover,
+#gSelect:hover,
+#startRaceBtn:hover,
+#soloStartBtn:hover {
+  background: var(--ir-blue-hover) !important;
+}
+
+/* Garage Showroom Details */
+#sheetGarage .gar-name {
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 800 !important;
+  font-size: clamp(20px, 2.6vw, 28px) !important;
+  letter-spacing: 0.03em !important;
+  color: var(--ir-white) !important;
+  text-shadow: none !important;
+}
+#sheetGarage .chip {
+  background: var(--ir-blue-soft) !important;
+  border: 1px solid var(--ir-border-active) !important;
+  color: var(--ir-white) !important;
+  border-radius: var(--ir-radius-pill) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+}
+#sheetGarage .gar-desc {
+  color: var(--ir-silver) !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+#sheetGarage .stage-2d {
+  background: radial-gradient(ellipse at 50% 60%, rgba(18, 59, 93, 0.65), var(--ir-navy-deep) 80%) !important;
+  border: 1px solid var(--ir-border) !important;
+  border-radius: var(--ir-radius-md) !important;
+}
+#sheetGarage .gar-stats .bar,
+#sheetGarage .stat-bar {
+  background: rgba(191, 201, 213, 0.14) !important;
+  border-radius: var(--ir-radius-pill) !important;
+}
+#sheetGarage .gar-stats .bar > i,
+#sheetGarage .stat-fill {
+  background: var(--ir-blue) !important;
+}
+
+/* Settings Rows */
+#sheetSettings .setting {
+  border-bottom: 1px solid var(--ir-border) !important;
+  padding: 14px 4px !important;
+  color: var(--ir-white) !important;
+}
+#sheetSettings .setting small {
+  color: var(--ir-muted) !important;
+}
+#sheetSettings .tog {
+  min-width: 72px !important;
+  min-height: 36px !important;
+}
+
+/* Track Select & Leaderboard Cards */
+#sheetTracks .tcard,
+#sheetBoard .board-row {
+  background: rgba(7, 20, 38, 0.55) !important;
+  border: 1px solid var(--ir-border) !important;
+  border-radius: var(--ir-radius-md) !important;
+  color: var(--ir-white) !important;
+}
+#sheetTracks .tcard.active,
+#sheetTracks .tcard:hover {
+  border-color: var(--ir-blue) !important;
+  background: var(--ir-blue-soft) !important;
+}
+
+/* ============================================================================
+   5. MULTIPLAYER SETUP & LOBBY
+   ============================================================================ */
+.mp-setup-screen,
+.lobby-screen {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 25%, rgba(49, 139, 232, 0.14), transparent 68%),
+    var(--ir-navy-deep) !important;
+  color: var(--ir-white) !important;
+}
+.mp-setup-card,
+.lobby-card {
+  background: var(--ir-surface) !important;
+  border: 1px solid var(--ir-border) !important;
+  border-radius: var(--ir-radius-lg) !important;
+  box-shadow: var(--ir-shadow-panel) !important;
+  backdrop-filter: blur(12px) !important;
+}
+#roomCode,
+.room-pin,
+.pin-code {
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.18em !important;
+  color: var(--ir-white) !important;
+}
+
+/* ============================================================================
+   6. GAMEPLAY HUD, PAUSE & RESULT SCREENS
+   ============================================================================ */
+#mpSingleHud .hud-pill,
+#positionHud,
+#lapHud,
+#timeHud,
+#speedHud,
+#trackHud {
+  background: rgba(7, 20, 38, 0.72) !important;
+  border: 1px solid var(--ir-border) !important;
+  border-radius: var(--ir-radius-md) !important;
+  color: var(--ir-white) !important;
+  font-family: var(--ir-font-ui) !important;
+  font-variant-numeric: tabular-nums !important;
+  backdrop-filter: blur(8px) !important;
+}
+#sPausePanel,
+#sResult > div,
+#sResult .panel {
+  background: var(--ir-surface) !important;
+  border: 1px solid var(--ir-border) !important;
+  border-radius: var(--ir-radius-lg) !important;
+  box-shadow: var(--ir-shadow-panel) !important;
+  color: var(--ir-white) !important;
+}
+
+/* ============================================================================
+   7. RESPONSIVE ADAPTATION (TABLET & MOBILE)
+   ============================================================================ */
+@media (max-width: 900px) {
+  :root {
+    --ir-rail-w: 186px;
+  }
+  #menuScreen .logo {
+    left: calc(var(--ir-rail-w) + 18px) !important;
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  #menuScreen .logo {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    top: max(56px, calc(env(safe-area-inset-top) + 46px)) !important;
+  }
+  #menuScreen .menu-list,
+  #menuScreen .ir-nav {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    padding: 12px 12px max(16px, env(safe-area-inset-bottom)) !important;
+    border-right: none !important;
+    border-top: 1px solid var(--ir-border) !important;
+  }
+  #menuScreen .menu-list .pbtn,
+  #menuScreen .menu-list .ir-rbtn {
+    width: calc(50% - 6px) !important;
+    min-height: 46px !important;
+    justify-content: center !important;
+  }
+  #menuScreen .menu-list #qgsMenuExitBtn {
+    margin-top: 0 !important;
+  }
+  #menuScreen .sel-chip {
+    display: none !important;
+  }
+  .ir-mode-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-height: 440px) {
+  :root {
+    --ir-rail-w: 184px;
+  }
+  #menuScreen .menu-list,
+  #menuScreen .ir-nav {
+    padding-top: max(46px, calc(env(safe-area-inset-top) + 36px)) !important;
+    padding-bottom: 14px !important;
+    gap: 8px !important;
+  }
+  #menuScreen .menu-list .pbtn,
+  #menuScreen .menu-list .ir-rbtn {
+    min-height: 42px !important;
+    padding: 8px 14px !important;
+  }
+  #menuScreen .menu-list #playBtn {
+    min-height: 46px !important;
+  }
+  #menuScreen .menu-list #qgsMenuExitBtn {
+    margin-top: 4px !important;
+  }
+  #menuScreen .ir-logo-svg {
+    width: clamp(140px, 20vw, 220px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================================
+   MODE SELECTION (#sheetMode) — PREMIUM SYMMETRICAL REDESIGN
+   Strictly scoped to #sheetMode and its direct interactions.
+   ============================================================================ */
+#sheetMode {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 60 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)) !important;
+  background:
+    radial-gradient(ellipse 72% 52% at 50% 24%, rgba(49, 139, 232, 0.14), transparent 68%),
+    linear-gradient(180deg, rgba(7, 20, 38, 0.68) 0%, rgba(7, 20, 38, 0.84) 100%) !important;
+  backdrop-filter: blur(8px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+#sheetMode.hidden { display: none !important; }
+#sheetMode .ir-mode-shell {
+  width: min(1020px, 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: clamp(16px, 2.8vh, 26px) !important;
+}
+#sheetMode .ir-mode-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding-left: clamp(48px, 6vw, 56px) !important;
+  padding-bottom: 14px !important;
+  border-bottom: 1px solid rgba(191, 201, 213, 0.18) !important;
+}
+#sheetMode .ir-mode-title-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+}
+#sheetMode .ir-mode-brand {
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase !important;
+  color: var(--ir-blue) !important;
+  white-space: nowrap !important;
+}
+#sheetMode .ir-mode-sep {
+  width: 1px !important;
+  height: 18px !important;
+  background: rgba(191, 201, 213, 0.30) !important;
+  flex-shrink: 0 !important;
+}
+#sheetMode .ir-mode-heading {
+  margin: 0 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: clamp(18px, 2.6vw, 26px) !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--ir-white) !important;
+  white-space: nowrap !important;
+  text-shadow: none !important;
+}
+#sheetMode .ir-mode-back {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: var(--ir-radius-pill) !important;
+  border: 1px solid rgba(191, 201, 213, 0.28) !important;
+  background: rgba(11, 30, 54, 0.82) !important;
+  color: var(--ir-white) !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 18px rgba(3, 10, 22, 0.35) !important;
+  transition: background 0.16s var(--ir-ease), border-color 0.16s var(--ir-ease), transform 0.16s var(--ir-ease) !important;
+}
+#sheetMode .ir-mode-back svg { width: 15px !important; height: 15px !important; }
+#sheetMode .ir-mode-back:hover { background: rgba(49, 139, 232, 0.22) !important; border-color: var(--ir-blue) !important; transform: translateY(-1px) !important; }
+#sheetMode .ir-mode-back:active { transform: translateY(0) scale(0.98) !important; }
+#sheetMode .ir-mode-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: clamp(16px, 2.4vw, 28px) !important;
+  align-items: stretch !important;
+}
+#sheetMode .ir-mode-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(191, 201, 213, 0.24) !important;
+  background: linear-gradient(180deg, rgba(11, 30, 54, 0.90) 0%, rgba(7, 20, 38, 0.94) 100%) !important;
+  box-shadow: 0 22px 48px rgba(2, 10, 24, 0.56), inset 0 1px 0 rgba(244, 247, 250, 0.10) !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  transition: transform 0.22s var(--ir-ease), border-color 0.22s var(--ir-ease), box-shadow 0.22s var(--ir-ease) !important;
+}
+#sheetMode .ir-mode-card:hover,
+#sheetMode .ir-mode-card:focus-visible {
+  transform: translateY(-5px) !important;
+  border-color: var(--ir-blue) !important;
+  box-shadow: 0 28px 56px rgba(2, 10, 24, 0.68), 0 0 0 1px rgba(49, 139, 232, 0.42), inset 0 1px 0 rgba(244, 247, 250, 0.16) !important;
+}
+#sheetMode .ir-mode-card:active { transform: translateY(-1px) scale(0.992) !important; }
+#sheetMode .ir-mode-stage {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 16 / 10 !important;
+  max-height: 44vh !important;
+  background: #071426 !important;
+  overflow: hidden !important;
+  border-bottom: 1px solid rgba(191, 201, 213, 0.16) !important;
+}
+#sheetMode .ir-mode-stage canvas { width: 100% !important; height: 100% !important; display: block !important; transition: transform 0.42s var(--ir-ease) !important; }
+#sheetMode .ir-mode-card:hover .ir-mode-stage canvas { transform: scale(1.038) !important; }
+#sheetMode .ir-mode-vignette {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(180deg, rgba(7, 20, 38, 0.16) 0%, transparent 32%, transparent 66%, rgba(7, 20, 38, 0.68) 100%) !important;
+}
+#sheetMode .ir-mode-pill {
+  position: absolute !important;
+  top: 14px !important;
+  left: 14px !important;
+  right: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 11px !important;
+  border-radius: var(--ir-radius-pill) !important;
+  background: rgba(7, 20, 38, 0.72) !important;
+  border: 1px solid rgba(191, 201, 213, 0.28) !important;
+  backdrop-filter: blur(8px) !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 600 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--ir-white) !important;
+}
+#sheetMode .ir-mode-pill svg { width: 12px !important; height: 12px !important; color: var(--ir-blue) !important; }
+#sheetMode .ir-mode-meta {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding: 20px 22px 22px !important;
+}
+#sheetMode .ir-mode-copy h3 {
+  margin: 0 0 6px !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: clamp(17px, 2.2vw, 22px) !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--ir-white) !important;
+}
+#sheetMode .ir-mode-copy p {
+  margin: 0 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 400 !important;
+  font-size: clamp(12.5px, 1.4vw, 13.5px) !important;
+  line-height: 1.45 !important;
+  color: var(--ir-silver) !important;
+}
+#sheetMode .ir-mode-cta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-top: 13px !important;
+  border-top: 1px solid rgba(191, 201, 213, 0.14) !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--ir-blue) !important;
+  transition: color 0.18s var(--ir-ease) !important;
+}
+#sheetMode .ir-mode-cta svg { width: 16px !important; height: 16px !important; transition: transform 0.2s var(--ir-ease) !important; }
+#sheetMode .ir-mode-card:hover .ir-mode-cta { color: var(--ir-white) !important; }
+#sheetMode .ir-mode-card:hover .ir-mode-cta svg { transform: translateX(4px) !important; }
+@media (max-width: 900px) {
+  #sheetMode .ir-mode-shell { gap: 16px !important; }
+  #sheetMode .ir-mode-meta { padding: 16px 18px 18px !important; gap: 12px !important; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  #sheetMode { align-items: flex-start !important; padding-top: max(62px, calc(env(safe-area-inset-top) + 48px)) !important; }
+  #sheetMode .ir-mode-header { padding-left: 0 !important; }
+  #sheetMode .ir-mode-brand, #sheetMode .ir-mode-sep { display: none !important; }
+  #sheetMode .ir-mode-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+  #sheetMode .ir-mode-stage { aspect-ratio: 16 / 9 !important; max-height: none !important; }
+}
+@media (max-height: 460px) {
+  #sheetMode { padding-top: max(12px, env(safe-area-inset-top)) !important; padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+  #sheetMode .ir-mode-shell { gap: 12px !important; }
+  #sheetMode .ir-mode-header { padding-bottom: 10px !important; }
+  #sheetMode .ir-mode-stage { aspect-ratio: 16 / 8.8 !important; max-height: 44vh !important; }
+  #sheetMode .ir-mode-meta { padding: 12px 16px 14px !important; gap: 10px !important; }
+  #sheetMode .ir-mode-cta { padding-top: 9px !important; }
+}
+
+/* ============================================================================
+   PREMIUM 3D AUTOMOTIVE STUDIO GARAGE (#sheetGarage)
+   Editorial Racing Showroom — Midnight Navy, Racing Red, Electric Blue, Silver
+   ============================================================================ */
+#sheetGarage {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 65 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: max(18px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left)) !important;
+  background: radial-gradient(circle at 32% 40%, #102747 0%, #071426 68%) !important;
+  overflow: hidden !important;
+}
+#sheetGarage.hidden { display: none !important; }
+
+#sheetGarage .ir-gar-shell {
+  width: min(1240px, 100%) !important;
+  height: min(690px, 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+
+/* Refined Compact Automotive Header */
+#sheetGarage .ir-gar-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 46px !important;
+  padding-left: clamp(68px, 7.5vw, 88px) !important;
+  padding-bottom: 11px !important;
+  border-bottom: 1px solid rgba(191, 200, 211, 0.16) !important;
+  flex-shrink: 0 !important;
+  gap: 16px !important;
+}
+#sheetGarage .ir-gar-title-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+}
+#sheetGarage .ir-gar-brand {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.24em !important;
+  color: #BFC8D3 !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+}
+#sheetGarage .ir-gar-brand::before {
+  content: "" !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 1px !important;
+  background: #E53935 !important;
+  transform: rotate(45deg) !important;
+  flex-shrink: 0 !important;
+}
+#sheetGarage .ir-gar-sep {
+  width: 1px !important;
+  height: 15px !important;
+  background: rgba(191, 200, 211, 0.28) !important;
+  flex-shrink: 0 !important;
+}
+#sheetGarage .ir-gar-header h2 {
+  margin: 0 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: clamp(16px, 2vw, 20px) !important;
+  letter-spacing: 0.18em !important;
+  color: #F4F6F9 !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+}
+#sheetGarage .ir-gar-back {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-height: 38px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(191, 200, 211, 0.26) !important;
+  background: rgba(16, 39, 71, 0.65) !important;
+  color: #F4F6F9 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.14em !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: border-color 0.18s ease, background 0.18s ease !important;
+}
+#sheetGarage .ir-gar-back svg { width: 14px !important; height: 14px !important; }
+#sheetGarage .ir-gar-back:hover {
+  border-color: #E53935 !important;
+  background: #102747 !important;
+}
+
+/* Asymmetric Yet Balanced 60 / 40 Editorial Showroom Grid */
+#sheetGarage .ir-gar-grid {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr) !important;
+  gap: 28px !important;
+  align-items: stretch !important;
+}
+
+/* Left: Pure Cinematic 3D Vehicle Stage */
+#sheetGarage .ir-gar-showcase {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+#sheetGarage .ir-gar-stage {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 240px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(191, 200, 211, 0.18) !important;
+  background: #081629 !important;
+  overflow: hidden !important;
+  box-shadow: 0 26px 56px rgba(2, 8, 20, 0.6) !important;
+}
+#sheetGarage .ir-gar-stage::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 2px !important;
+  background: linear-gradient(90deg, #E53935 0%, #348FEA 55%, rgba(191, 200, 211, 0.15) 100%) !important;
+  pointer-events: none !important;
+  opacity: 0.85 !important;
+}
+#sheetGarage #garage3DCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+#sheetGarage .ir-gar-hint {
+  position: absolute !important;
+  left: 16px !important;
+  bottom: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 5px 11px !important;
+  border-radius: 4px !important;
+  background: rgba(7, 20, 38, 0.72) !important;
+  border: 1px solid rgba(191, 200, 211, 0.2) !important;
+  color: #BFC8D3 !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  pointer-events: none !important;
+}
+#sheetGarage .ir-gar-hint svg { width: 11px !important; height: 11px !important; color: #E53935 !important; }
+
+/* Right: Open Editorial Automotive Column (NO rigid dashboard boxes) */
+#sheetGarage .ir-gar-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+  padding: 8px 4px 8px 24px !important;
+  border-left: 1px solid rgba(191, 200, 211, 0.16) !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow-y: auto !important;
+}
+#sheetGarage .ir-gar-sec {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 18px 0 !important;
+  border-bottom: 1px solid rgba(191, 200, 211, 0.12) !important;
+}
+#sheetGarage .ir-gar-sec:first-child { padding-top: 6px !important; }
+#sheetGarage .ir-gar-sec:last-child { padding-bottom: 2px !important; border-bottom: none !important; }
+#sheetGarage .ir-gar-sec-head {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-family: var(--ir-font-ui) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  color: #93A6BD !important;
+  text-transform: uppercase !important;
+  line-height: 1 !important;
+}
+#sheetGarage .ir-gar-accent-bar {
+  width: 14px !important;
+  height: 2px !important;
+  background: #E53935 !important;
+  flex-shrink: 0 !important;
+}
+#sheetGarage .ir-gar-accent-bar.is-blue {
+  background: #348FEA !important;
+}
+
+/* Vehicle Identity — Strong Editorial Typography */
+#sheetGarage .ir-gar-name {
+  margin: -2px 0 0 0 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 800 !important;
+  font-size: clamp(26px, 2.9vw, 38px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: 0.03em !important;
+  color: #F4F6F9 !important;
+  text-transform: uppercase !important;
+}
+#sheetGarage .ir-gar-meta-line {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+#sheetGarage .ir-gar-meta-dot {
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  background: #E53935 !important;
+  flex-shrink: 0 !important;
+}
+#sheetGarage .ir-gar-chip,
+#sheetGarage #gClass,
+#sheetGarage #gTrans {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #BFC8D3 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+#sheetGarage #gTrans {
+  color: #54a5f5 !important;
+}
+#sheetGarage .ir-gar-desc {
+  margin: 2px 0 0 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: #C7D1DC !important;
+  max-width: 38ch !important;
+}
+
+/* Performance Sheet — Thin Refined Bars with Subtle Electric Blue -> Racing Red Gradient */
+#sheetGarage .ir-gar-specs {
+  gap: 14px !important;
+}
+#sheetGarage .ir-gar-stats {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+#sheetGarage .ir-gar-stats .stat {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#sheetGarage .ir-gar-stats .stat-top {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+#sheetGarage .ir-gar-stats .stat-lbl {
+  font-family: var(--ir-font-ui) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
+  color: #BFC8D3 !important;
+  text-transform: uppercase !important;
+}
+#sheetGarage .ir-gar-stats .stat-val,
+#sheetGarage .ir-gar-stats em {
+  font-style: normal !important;
+  font-family: var(--ir-font-ui) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #F4F6F9 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+#sheetGarage .ir-gar-stats .bar {
+  display: block !important;
+  width: 100% !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: #244667 !important;
+  overflow: hidden !important;
+}
+#sheetGarage .ir-gar-stats .bar > i {
+  display: block !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #348FEA 0%, #5b9ef0 68%, #E53935 100%) !important;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Actions & Refined Vehicle Navigation */
+#sheetGarage .ir-gar-controls {
+  gap: 12px !important;
+  margin-top: auto !important;
+}
+#sheetGarage .ir-gar-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+#sheetGarage .ir-gar-btn {
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(191, 200, 211, 0.28) !important;
+  background: rgba(16, 39, 71, 0.65) !important;
+  color: #F4F6F9 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease !important;
+}
+#sheetGarage .ir-gar-btn.is-primary {
+  background: #348FEA !important;
+  border-color: #348FEA !important;
+  color: #F4F6F9 !important;
+}
+/* Racing Red strategic indicator for currently SELECTED vehicle */
+#sheetGarage .ir-gar-btn.is-primary.c-yellow {
+  background: #E53935 !important;
+  border-color: #E53935 !important;
+  color: #F4F6F9 !important;
+}
+#sheetGarage .ir-gar-btn:hover {
+  filter: brightness(1.08) !important;
+  border-color: #F4F6F9 !important;
+}
+#sheetGarage .ir-gar-btn:active { transform: scale(0.985) !important; }
+
+#sheetGarage .ir-gar-nav {
+  display: grid !important;
+  grid-template-columns: minmax(92px, 114px) 1fr minmax(92px, 114px) !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#sheetGarage .ir-gar-arrow {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(191, 200, 211, 0.24) !important;
+  background: transparent !important;
+  color: #F4F6F9 !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  cursor: pointer !important;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease !important;
+}
+#sheetGarage .ir-gar-arrow svg { width: 15px !important; height: 15px !important; flex-shrink: 0 !important; }
+#sheetGarage .ir-gar-arrow:hover {
+  border-color: #E53935 !important;
+  background: rgba(229, 57, 53, 0.12) !important;
+}
+#sheetGarage .ir-gar-arrow:active { transform: scale(0.97) !important; }
+#sheetGarage .ir-gar-index {
+  text-align: center !important;
+  font-family: var(--ir-font-ui) !important;
+  font-weight: 700 !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0.2em !important;
+  color: #BFC8D3 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Tablet */
+@media (max-width: 920px) {
+  #sheetGarage .ir-gar-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(270px, 1fr) !important;
+    gap: 18px !important;
+  }
+  #sheetGarage .ir-gar-panel { padding-left: 16px !important; }
+}
+
+/* Mobile Portrait */
+@media (max-width: 680px) and (orientation: portrait) {
+  #sheetGarage {
+    align-items: stretch !important;
+    padding: max(56px, calc(env(safe-area-inset-top) + 46px)) 16px 20px !important;
+    overflow-y: auto !important;
+  }
+  #sheetGarage .ir-gar-header { padding-left: 0 !important; }
+  #sheetGarage .ir-gar-brand, #sheetGarage .ir-gar-sep { display: none !important; }
+  #sheetGarage .ir-gar-shell { height: auto !important; }
+  #sheetGarage .ir-gar-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
+  #sheetGarage .ir-gar-stage { min-height: 260px !important; }
+  #sheetGarage .ir-gar-panel {
+    border-left: none !important;
+    border-top: 1px solid rgba(191, 200, 211, 0.16) !important;
+    padding: 14px 0 0 0 !important;
+  }
+}
+
+/* Mobile Landscape */
+@media (max-height: 460px) {
+  #sheetGarage { padding: 8px 16px !important; }
+  #sheetGarage .ir-gar-shell { gap: 8px !important; }
+  #sheetGarage .ir-gar-header { min-height: 38px !important; padding-bottom: 6px !important; padding-left: 64px !important; }
+  #sheetGarage .ir-gar-grid { grid-template-columns: minmax(0, 1.38fr) minmax(260px, 1fr) !important; gap: 16px !important; }
+  #sheetGarage .ir-gar-panel { padding: 2px 0 2px 16px !important; }
+  #sheetGarage .ir-gar-sec { padding: 10px 0 !important; gap: 8px !important; }
+  #sheetGarage .ir-gar-name { font-size: 22px !important; }
+  #sheetGarage .ir-gar-desc { font-size: 11.5px !important; line-height: 1.35 !important; }
+  #sheetGarage .ir-gar-stats { gap: 9px !important; }
+  #sheetGarage .ir-gar-btn { min-height: 36px !important; font-size: 10.5px !important; }
+  #sheetGarage .ir-gar-arrow { min-height: 36px !important; font-size: 10px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sheetGarage * { transition-duration: 0.01ms !important; }
+}
+
+/* ============================================================================
+   GARAGE TARGETED LAYOUT REFINEMENT (Stage-top PREV/NEXT, no desc, no REV)
+   ============================================================================ */
+#sheetGarage .ir-gar-stage-top {
+  position: absolute !important;
+  top: 12px !important;
+  left: 12px !important;
+  right: 12px !important;
+  z-index: 4 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  pointer-events: none !important;
+}
+#sheetGarage .ir-gar-stage-top .ir-gar-arrow {
+  pointer-events: auto !important;
+  min-height: 36px !important;
+  padding: 0 13px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(191, 200, 211, 0.28) !important;
+  background: rgba(7, 20, 38, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  color: #F4F6F9 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+}
+#sheetGarage .ir-gar-stage-top .ir-gar-arrow:hover {
+  border-color: #E53935 !important;
+  background: rgba(229, 57, 53, 0.22) !important;
+}
+#sheetGarage .ir-gar-stage-top .ir-gar-index {
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(7, 20, 38, 0.68) !important;
+  border: 1px solid rgba(191, 200, 211, 0.18) !important;
+  color: #F4F6F9 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.18em !important;
+}
+#sheetGarage #gDesc,
+#sheetGarage #gRev {
+  display: none !important;
+}
+#sheetGarage .ir-gar-actions {
+  grid-template-columns: 1fr !important;
+}
+#sheetGarage .ir-gar-panel {
+  justify-content: center !important;
+  gap: 0 !important;
+  overflow-y: visible !important;
+}
+#sheetGarage .ir-gar-sec {
+  padding: 16px 0 !important;
+}
+#sheetGarage .ir-gar-sec:first-child { padding-top: 0 !important; }
+#sheetGarage .ir-gar-sec:last-child { padding-bottom: 0 !important; }
+@media (max-height: 460px) {
+  #sheetGarage .ir-gar-stage-top { top: 10px !important; left: 10px !important; right: 10px !important; }
+  #sheetGarage .ir-gar-stage-top .ir-gar-arrow { min-height: 32px !important; padding: 0 10px !important; font-size: 10px !important; }
+  #sheetGarage .ir-gar-panel { padding: 4px 0 4px 16px !important; justify-content: center !important; }
+  #sheetGarage .ir-gar-sec { padding: 9px 0 !important; gap: 7px !important; }
+  #sheetGarage .ir-gar-name { font-size: 21px !important; line-height: 1.05 !important; }
+  #sheetGarage .ir-gar-stats { gap: 9px !important; }
+  #sheetGarage .ir-gar-btn { min-height: 40px !important; font-size: 11px !important; }
+}
+
+/* ============================================================================
+   COMPLETE ADVANCED SETTINGS SYSTEM (#sheetSettings)
+   Midnight Navy / Deep Blue / Steel Blue / Racing Red / Electric Blue / Silver
+   ============================================================================ */
+#sheetSettings {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 66 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: max(16px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)) !important;
+  background: radial-gradient(circle at 22% 20%, #102747 0%, #071426 68%) !important;
+  overflow: hidden !important;
+}
+#sheetSettings.hidden { display: none !important; }
+
+#sheetSettings .ir-st-shell {
+  position: relative !important;
+  width: min(1160px, 100%) !important;
+  height: min(700px, 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+/* Header */
+#sheetSettings .ir-st-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 46px !important;
+  padding-left: clamp(68px, 7.5vw, 88px) !important;
+  padding-bottom: 11px !important;
+  border-bottom: 1px solid rgba(191, 200, 211, 0.16) !important;
+  flex-shrink: 0 !important;
+  gap: 14px !important;
+}
+#sheetSettings .ir-st-title-group { display: flex !important; align-items: center !important; gap: 14px !important; min-width: 0 !important; }
+#sheetSettings .ir-st-brand {
+  display: inline-flex !important; align-items: center !important; gap: 9px !important;
+  font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.24em !important;
+  color: #BFC8D3 !important; text-transform: uppercase !important; white-space: nowrap !important;
+}
+#sheetSettings .ir-st-brand::before {
+  content: "" !important; width: 6px !important; height: 6px !important;
+  background: #E53935 !important; transform: rotate(45deg) !important;
+}
+#sheetSettings .ir-st-sep { width: 1px !important; height: 15px !important; background: rgba(191, 200, 211, 0.28) !important; }
+#sheetSettings .ir-st-header h2 {
+  margin: 0 !important; font-size: clamp(16px, 2vw, 20px) !important; font-weight: 700 !important;
+  letter-spacing: 0.18em !important; color: #F4F6F9 !important; text-transform: uppercase !important;
+}
+#sheetSettings .ir-st-head-actions { display: flex !important; align-items: center !important; gap: 10px !important; flex-shrink: 0 !important; }
+#sheetSettings .ir-st-reset-all {
+  min-height: 38px !important; padding: 0 15px !important; border-radius: 6px !important;
+  border: 1px solid rgba(229, 57, 53, 0.45) !important; background: rgba(229, 57, 53, 0.12) !important;
+  color: #F4F6F9 !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.14em !important;
+  cursor: pointer !important; transition: background 0.16s ease, border-color 0.16s ease !important;
+}
+#sheetSettings .ir-st-reset-all:hover { background: rgba(229, 57, 53, 0.28) !important; border-color: #E53935 !important; }
+#sheetSettings .ir-st-back {
+  display: inline-flex !important; align-items: center !important; gap: 7px !important;
+  min-height: 38px !important; padding: 0 16px !important; border-radius: 999px !important;
+  border: 1px solid rgba(191, 200, 211, 0.26) !important; background: rgba(16, 39, 71, 0.65) !important;
+  color: #F4F6F9 !important; font-size: 11.5px !important; font-weight: 600 !important; letter-spacing: 0.14em !important;
+  cursor: pointer !important; transition: border-color 0.16s ease, background 0.16s ease !important;
+}
+#sheetSettings .ir-st-back svg { width: 14px !important; height: 14px !important; }
+#sheetSettings .ir-st-back:hover { border-color: #348FEA !important; background: #102747 !important; }
+
+/* Body Split: Left Category Rail | Right Content Pane */
+#sheetSettings .ir-st-body {
+  flex: 1 1 auto !important; min-height: 0 !important;
+  display: grid !important; grid-template-columns: 224px minmax(0, 1fr) !important;
+  gap: 24px !important; align-items: stretch !important;
+}
+
+/* Sidebar Nav */
+#sheetSettings .ir-st-nav {
+  display: flex !important; flex-direction: column !important; gap: 4px !important;
+  padding-right: 16px !important; border-right: 1px solid rgba(191, 200, 211, 0.14) !important;
+  overflow-y: auto !important;
+}
+#sheetSettings .ir-st-cat {
+  position: relative !important;
+  display: flex !important; align-items: center !important; gap: 11px !important;
+  min-height: 44px !important; padding: 0 14px !important; border-radius: 6px !important;
+  border: 1px solid transparent !important; background: transparent !important;
+  color: #9EB0C5 !important; font-size: 11.5px !important; font-weight: 700 !important;
+  letter-spacing: 0.14em !important; text-align: left !important; cursor: pointer !important;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+}
+#sheetSettings .ir-st-cat-ico { display: inline-flex !important; width: 16px !important; height: 16px !important; flex-shrink: 0 !important; }
+#sheetSettings .ir-st-cat-ico svg { width: 16px !important; height: 16px !important; }
+#sheetSettings .ir-st-cat:hover { color: #F4F6F9 !important; background: rgba(16, 39, 71, 0.55) !important; }
+#sheetSettings .ir-st-cat.is-active {
+  color: #F4F6F9 !important;
+  background: rgba(16, 39, 71, 0.9) !important;
+  border-color: rgba(191, 200, 211, 0.18) !important;
+}
+#sheetSettings .ir-st-cat.is-active::before {
+  content: "" !important; position: absolute !important; left: 0 !important; top: 8px !important; bottom: 8px !important;
+  width: 3px !important; border-radius: 2px !important; background: #E53935 !important;
+}
+
+/* Right Content Pane */
+#sheetSettings .ir-st-pane {
+  overflow-y: auto !important; padding-right: 8px !important;
+  display: flex !important; flex-direction: column !important; gap: 20px !important;
+}
+#sheetSettings .ir-st-pane-head {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  padding-bottom: 10px !important; border-bottom: 1px solid rgba(191, 200, 211, 0.14) !important;
+}
+#sheetSettings .ir-st-pane-title {
+  margin: 0 !important; font-size: 18px !important; font-weight: 700 !important;
+  letter-spacing: 0.14em !important; color: #F4F6F9 !important;
+}
+#sheetSettings .ir-st-cat-reset {
+  min-height: 32px !important; padding: 0 12px !important; border-radius: 5px !important;
+  border: 1px solid rgba(191, 200, 211, 0.22) !important; background: transparent !important;
+  color: #BFC8D3 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0.12em !important;
+  cursor: pointer !important;
+}
+#sheetSettings .ir-st-cat-reset:hover { border-color: #E53935 !important; color: #F4F6F9 !important; }
+
+#sheetSettings .ir-st-section { display: flex !important; flex-direction: column !important; gap: 4px !important; }
+#sheetSettings .ir-st-sec-title {
+  font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0.2em !important;
+  color: #348FEA !important; text-transform: uppercase !important; margin-bottom: 6px !important;
+}
+#sheetSettings .ir-st-row {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 18px !important; padding: 12px 0 !important;
+  border-bottom: 1px solid rgba(191, 200, 211, 0.09) !important;
+}
+#sheetSettings .ir-st-row.is-disabled { opacity: 0.56 !important; }
+#sheetSettings .ir-st-info { display: flex !important; flex-direction: column !important; gap: 3px !important; min-width: 0 !important; }
+#sheetSettings .ir-st-label-wrap { display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important; }
+#sheetSettings .ir-st-label { font-size: 13.5px !important; font-weight: 600 !important; color: #F4F6F9 !important; }
+#sheetSettings .ir-st-desc { font-size: 11.5px !important; color: #94A7BE !important; line-height: 1.35 !important; }
+#sheetSettings .ir-st-badge {
+  font-size: 9px !important; font-weight: 700 !important; letter-spacing: 0.1em !important;
+  padding: 2px 6px !important; border-radius: 3px !important;
+  background: rgba(191, 200, 211, 0.12) !important; color: #BFC8D3 !important;
+  border: 1px solid rgba(191, 200, 211, 0.22) !important;
+}
+#sheetSettings .ir-st-na { font-size: 11px !important; font-weight: 600 !important; color: #8397AE !important; letter-spacing: 0.08em !important; }
+#sheetSettings .ir-st-ctrl { display: flex !important; align-items: center !important; gap: 10px !important; flex-shrink: 0 !important; }
+
+/* Sliders */
+#sheetSettings .ir-st-slider-wrap { display: flex !important; align-items: center !important; gap: 10px !important; }
+#sheetSettings .ir-st-range {
+  -webkit-appearance: none !important; appearance: none !important;
+  width: 150px !important; height: 5px !important; border-radius: 999px !important;
+  background: linear-gradient(90deg, #348FEA 0%, #E53935 var(--pct, 50%), #244667 var(--pct, 50%)) !important;
+  outline: none !important; cursor: pointer !important;
+}
+#sheetSettings .ir-st-range::-webkit-slider-thumb {
+  -webkit-appearance: none !important; width: 15px !important; height: 15px !important;
+  border-radius: 50% !important; background: #F4F6F9 !important; border: 2px solid #E53935 !important;
+  cursor: pointer !important;
+}
+#sheetSettings .ir-st-val {
+  min-width: 56px !important; text-align: right !important; font-size: 12px !important;
+  font-weight: 700 !important; color: #F4F6F9 !important; font-variant-numeric: tabular-nums !important;
+}
+
+/* Toggle Switch */
+#sheetSettings .ir-st-toggle {
+  position: relative !important; width: 46px !important; height: 26px !important;
+  border-radius: 999px !important; border: 1px solid rgba(191, 200, 211, 0.28) !important;
+  background: #102747 !important; cursor: pointer !important; padding: 0 !important;
+  transition: background 0.18s ease, border-color 0.18s ease !important;
+}
+#sheetSettings .ir-st-toggle.is-on { background: #348FEA !important; border-color: #348FEA !important; }
+#sheetSettings .ir-st-knob {
+  position: absolute !important; top: 3px !important; left: 3px !important;
+  width: 18px !important; height: 18px !important; border-radius: 50% !important;
+  background: #F4F6F9 !important; transition: transform 0.18s ease !important;
+}
+#sheetSettings .ir-st-toggle.is-on .ir-st-knob { transform: translateX(20px) !important; }
+
+/* Segmented Controls */
+#sheetSettings .ir-st-seg {
+  display: inline-flex !important; border-radius: 6px !important; overflow: hidden !important;
+  border: 1px solid rgba(191, 200, 211, 0.24) !important; background: #071426 !important;
+}
+#sheetSettings .ir-st-seg-btn {
+  min-height: 34px !important; padding: 0 11px !important; border: none !important;
+  background: transparent !important; color: #9EB0C5 !important; font-size: 11px !important;
+  font-weight: 700 !important; letter-spacing: 0.06em !important; cursor: pointer !important;
+  transition: background 0.16s ease, color 0.16s ease !important;
+}
+#sheetSettings .ir-st-seg-btn.is-active { background: #E53935 !important; color: #F4F6F9 !important; }
+
+/* Select Dropdown */
+#sheetSettings .ir-st-select {
+  min-height: 36px !important; padding: 0 12px !important; border-radius: 6px !important;
+  border: 1px solid rgba(191, 200, 211, 0.26) !important; background: #102747 !important;
+  color: #F4F6F9 !important; font-size: 12px !important; font-weight: 600 !important; cursor: pointer !important;
+}
+
+/* Mute + Keybind Buttons */
+#sheetSettings .ir-st-mute {
+  min-width: 58px !important; min-height: 30px !important; border-radius: 5px !important;
+  border: 1px solid rgba(191, 200, 211, 0.24) !important; background: #102747 !important;
+  color: #F4F6F9 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0.08em !important;
+  cursor: pointer !important;
+}
+#sheetSettings .ir-st-mute.is-muted { border-color: #E53935 !important; background: rgba(229, 57, 53, 0.22) !important; }
+#sheetSettings .ir-st-keybtn {
+  min-width: 104px !important; min-height: 34px !important; padding: 0 12px !important;
+  border-radius: 6px !important; border: 1px solid rgba(191, 200, 211, 0.3) !important;
+  background: #102747 !important; color: #F4F6F9 !important; font-size: 11px !important;
+  font-weight: 700 !important; letter-spacing: 0.1em !important; cursor: pointer !important;
+}
+#sheetSettings .ir-st-keybtn.is-listening { border-color: #E53935 !important; background: rgba(229, 57, 53, 0.24) !important; }
+#sheetSettings .ir-st-keymsg { font-size: 11.5px !important; color: #f6b042 !important; padding: 4px 0 !important; }
+#sheetSettings .ir-st-inline-btn {
+  align-self: flex-start !important; margin-top: 8px !important; min-height: 36px !important;
+  padding: 0 14px !important; border-radius: 6px !important; border: 1px solid rgba(191, 200, 211, 0.24) !important;
+  background: transparent !important; color: #BFC8D3 !important; font-size: 11px !important; font-weight: 600 !important;
+  cursor: pointer !important;
+}
+#sheetSettings .ir-st-inline-btn:hover { border-color: #348FEA !important; color: #F4F6F9 !important; }
+
+/* Toast & Inline Confirmation Modal */
+#sheetSettings .ir-st-toast {
+  position: absolute !important; right: 16px !important; bottom: 16px !important;
+  padding: 9px 16px !important; border-radius: 6px !important;
+  background: #102747 !important; border: 1px solid #348FEA !important; color: #F4F6F9 !important;
+  font-size: 12px !important; font-weight: 600 !important;
+  opacity: 0 !important; transform: translateY(8px) !important; pointer-events: none !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+#sheetSettings .ir-st-toast.is-show { opacity: 1 !important; transform: translateY(0) !important; }
+#sheetSettings .ir-st-confirm {
+  position: fixed !important; inset: 0 !important; z-index: 90 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: rgba(4, 10, 20, 0.72) !important;
+}
+#sheetSettings .ir-st-confirm.hidden { display: none !important; }
+#sheetSettings .ir-st-confirm-box {
+  width: min(380px, 90vw) !important; padding: 22px 24px !important; border-radius: 12px !important;
+  background: #0b1e36 !important; border: 1px solid rgba(191, 200, 211, 0.26) !important;
+}
+#sheetSettings .ir-st-confirm-box h4 { margin: 0 0 8px !important; color: #F4F6F9 !important; font-size: 16px !important; }
+#sheetSettings .ir-st-confirm-box p { margin: 0 0 18px !important; color: #BFC8D3 !important; font-size: 13px !important; line-height: 1.45 !important; }
+#sheetSettings .ir-st-confirm-btns { display: flex !important; justify-content: flex-end !important; gap: 10px !important; }
+#sheetSettings .ir-st-cbtn {
+  min-height: 38px !important; padding: 0 16px !important; border-radius: 6px !important;
+  border: 1px solid rgba(191, 200, 211, 0.26) !important; background: #102747 !important;
+  color: #F4F6F9 !important; font-size: 11.5px !important; font-weight: 700 !important; cursor: pointer !important;
+}
+#sheetSettings .ir-st-cbtn.is-danger { background: #E53935 !important; border-color: #E53935 !important; }
+
+/* Accessibility Live Hooks */
+body.ir-hc #app { filter: contrast(1.16) !important; }
+body.ir-hud-off #sHud { opacity: 0 !important; pointer-events: none !important; }
+body[data-color-assist="protanopia"] #app { filter: hue-rotate(-14deg) saturate(1.1) !important; }
+body[data-color-assist="deuteranopia"] #app { filter: hue-rotate(12deg) saturate(1.08) !important; }
+body[data-color-assist="tritanopia"] #app { filter: hue-rotate(-28deg) saturate(1.12) !important; }
+
+/* Responsive Settings */
+@media (max-width: 820px) {
+  #sheetSettings .ir-st-body { grid-template-columns: 1fr !important; gap: 12px !important; }
+  #sheetSettings .ir-st-nav {
+    flex-direction: row !important; overflow-x: auto !important; border-right: none !important;
+    border-bottom: 1px solid rgba(191, 200, 211, 0.14) !important; padding: 0 0 10px 0 !important;
+  }
+  #sheetSettings .ir-st-cat { white-space: nowrap !important; min-height: 40px !important; }
+  #sheetSettings .ir-st-cat.is-active::before { left: 10px !important; right: 10px !important; top: auto !important; bottom: 0 !important; width: auto !important; height: 2px !important; }
+  #sheetSettings .ir-st-row { flex-wrap: wrap !important; gap: 10px !important; }
+  #sheetSettings .ir-st-range { width: 130px !important; }
+}
+@media (max-height: 460px) {
+  #sheetSettings { padding: 8px 14px !important; }
+  #sheetSettings .ir-st-header { min-height: 38px !important; padding-bottom: 6px !important; padding-left: 64px !important; }
+  #sheetSettings .ir-st-body { grid-template-columns: 175px minmax(0, 1fr) !important; gap: 14px !important; }
+  #sheetSettings .ir-st-cat { min-height: 34px !important; font-size: 10.5px !important; padding: 0 10px !important; }
+  #sheetSettings .ir-st-row { padding: 8px 0 !important; }
+}
+
+/* ============================================================================
+   CINEMATIC 4-STEP SINGLE PLAYER SHOWROOM (#sheetSolo)
+   Midnight Navy / Deep Navy / Steel Blue / Racing Red / Electric Blue / Silver
+   ============================================================================ */
+#sheetSolo {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 64 !important;
+  padding: 0 !important;
+  background: #071426 !important;
+  overflow: hidden !important;
+}
+#sheetSolo.hidden { display: none !important; }
+
+#sheetSolo .ss-shell {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+#sheetSolo .ss-canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  z-index: 1 !important;
+}
+#sheetSolo .ss-fade {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  background: #071426 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.22s ease !important;
+}
+#sheetSolo .ss-fade.is-fading { opacity: 0.85 !important; }
+
+/* Subtle cinematic edge vignette so UI stays ultra-readable over bright tropical scenes */
+#sheetSolo .ss-shell::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 3 !important;
+  background: linear-gradient(180deg, rgba(7,20,38,0.72) 0%, rgba(7,20,38,0.08) 28%, rgba(7,20,38,0.12) 68%, rgba(7,20,38,0.82) 100%) !important;
+  pointer-events: none !important;
+}
+
+/* Header & 4-Step Progress Bar */
+#sheetSolo .ss-header {
+  position: relative !important;
+  z-index: 6 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  min-height: 58px !important;
+  padding: max(12px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 10px clamp(68px, 7.5vw, 88px) !important;
+  border-bottom: 1px solid rgba(190,200,211,0.16) !important;
+  background: rgba(7,20,38,0.58) !important;
+  backdrop-filter: blur(8px) !important;
+}
+#sheetSolo .ss-brand-group { display: flex !important; align-items: center !important; gap: 12px !important; min-width: 0 !important; }
+#sheetSolo .ss-brand {
+  display: inline-flex !important; align-items: center !important; gap: 8px !important;
+  font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: 0.22em !important;
+  color: #BEC8D3 !important; text-transform: uppercase !important; white-space: nowrap !important;
+}
+#sheetSolo .ss-brand::before { content: "" !important; width: 6px !important; height: 6px !important; background: #E53935 !important; transform: rotate(45deg) !important; }
+#sheetSolo .ss-sep { width: 1px !important; height: 14px !important; background: rgba(190,200,211,0.28) !important; }
+#sheetSolo .ss-header h2 { margin: 0 !important; font-size: clamp(14px, 1.8vw, 18px) !important; font-weight: 700 !important; letter-spacing: 0.16em !important; color: #F4F6FA !important; white-space: nowrap !important; }
+
+#sheetSolo .ss-steps { display: flex !important; align-items: center !important; gap: 8px !important; }
+#sheetSolo .ss-step {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  min-height: 32px !important; padding: 0 11px !important; border-radius: 999px !important;
+  border: 1px solid rgba(190,200,211,0.18) !important; background: rgba(11,27,49,0.55) !important;
+  color: #93A6BD !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0.12em !important;
+  cursor: pointer !important; transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease !important;
+}
+#sheetSolo .ss-step span { color: #6E859E !important; font-variant-numeric: tabular-nums !important; }
+#sheetSolo .ss-step.is-done { color: #F4F6FA !important; border-color: rgba(50,143,234,0.45) !important; }
+#sheetSolo .ss-step.is-done span { color: #328FEA !important; }
+#sheetSolo .ss-step.is-active { color: #F4F6FA !important; background: rgba(229,57,53,0.2) !important; border-color: #E53935 !important; }
+#sheetSolo .ss-step.is-active span { color: #E53935 !important; }
+
+#sheetSolo .ss-back {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  min-height: 36px !important; padding: 0 15px !important; border-radius: 999px !important;
+  border: 1px solid rgba(190,200,211,0.28) !important; background: rgba(11,27,49,0.72) !important;
+  color: #F4F6FA !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.12em !important;
+  cursor: pointer !important;
+}
+#sheetSolo .ss-back svg { width: 14px !important; height: 14px !important; }
+#sheetSolo .ss-back:hover { border-color: #E53935 !important; }
+
+/* UI Overlay Host */
+#sheetSolo .ss-body {
+  position: absolute !important;
+  inset: 58px 0 0 0 !important;
+  z-index: 5 !important;
+  padding: 16px max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)) !important;
+  pointer-events: none !important;
+}
+#sheetSolo .ss-stage-ui {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  pointer-events: none !important;
+}
+
+/* Arrow Navigation Bar (Step 1 & 2) */
+#sheetSolo .ss-nav-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  max-width: 62% !important;
+  pointer-events: none !important;
+}
+#sheetSolo .ss-step-2 .ss-nav-top { max-width: 100% !important; }
+#sheetSolo .ss-arrow {
+  pointer-events: auto !important;
+  display: inline-flex !important; align-items: center !important; gap: 7px !important;
+  min-height: 40px !important; padding: 0 15px !important; border-radius: 6px !important;
+  border: 1px solid rgba(190,200,211,0.3) !important; background: rgba(7,20,38,0.78) !important;
+  backdrop-filter: blur(8px) !important; color: #F4F6FA !important;
+  font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.14em !important;
+  cursor: pointer !important; transition: border-color 0.16s ease, background 0.16s ease !important;
+}
+#sheetSolo .ss-arrow svg { width: 15px !important; height: 15px !important; }
+#sheetSolo .ss-arrow:hover { border-color: #E53935 !important; background: rgba(229,57,53,0.22) !important; }
+#sheetSolo .ss-counter {
+  padding: 5px 12px !important; border-radius: 999px !important;
+  background: rgba(7,20,38,0.68) !important; border: 1px solid rgba(190,200,211,0.2) !important;
+  color: #F4F6FA !important; font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: 0.18em !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#sheetSolo .ss-hint {
+  align-self: flex-start !important; padding: 5px 11px !important; border-radius: 4px !important;
+  background: rgba(7,20,38,0.68) !important; border: 1px solid rgba(190,200,211,0.2) !important;
+  color: #BEC8D3 !important; font-size: 9.5px !important; font-weight: 700 !important; letter-spacing: 0.16em !important;
+}
+
+/* Step 1 Right Info Column */
+#sheetSolo .ss-info-panel {
+  pointer-events: auto !important;
+  position: absolute !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: min(360px, 36%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  padding: 20px 22px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(190,200,211,0.2) !important;
+  background: rgba(7,20,38,0.82) !important;
+  backdrop-filter: blur(12px) !important;
+}
+#sheetSolo .ss-eyebrow {
+  display: inline-flex !important; align-items: center !important; gap: 8px !important;
+  font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0.2em !important; color: #9EB0C5 !important;
+}
+#sheetSolo .ss-red-bar { width: 14px !important; height: 2px !important; background: #E53935 !important; }
+#sheetSolo .ss-blue-bar { width: 14px !important; height: 2px !important; background: #328FEA !important; }
+#sheetSolo .ss-hero-title { margin: -4px 0 0 0 !important; font-size: clamp(24px, 2.8vw, 34px) !important; font-weight: 800 !important; line-height: 1.04 !important; letter-spacing: 0.04em !important; color: #F4F6FA !important; }
+#sheetSolo .ss-meta-line { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 9px !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.12em !important; color: #BEC8D3 !important; }
+#sheetSolo .ss-meta-line .is-blue { color: #54a5f5 !important; }
+#sheetSolo .ss-dot { width: 4px !important; height: 4px !important; border-radius: 50% !important; background: #E53935 !important; }
+#sheetSolo .ss-desc { margin: 0 !important; font-size: 12.5px !important; line-height: 1.48 !important; color: #C7D1DC !important; }
+
+#sheetSolo .ss-bars { display: flex !important; flex-direction: column !important; gap: 11px !important; margin: 4px 0 !important; }
+#sheetSolo .ss-bar-row > div:first-child { display: flex !important; justify-content: space-between !important; margin-bottom: 5px !important; font-size: 11px !important; font-weight: 700 !important; color: #BEC8D3 !important; letter-spacing: 0.1em !important; }
+#sheetSolo .ss-bar-row b { color: #F4F6FA !important; font-variant-numeric: tabular-nums !important; }
+#sheetSolo .ss-track { width: 100% !important; height: 4px !important; border-radius: 999px !important; background: #193653 !important; overflow: hidden !important; }
+#sheetSolo .ss-track > i { display: block !important; height: 100% !important; background: linear-gradient(90deg, #328FEA 0%, #E53935 100%) !important; transition: width 0.35s ease !important; }
+
+/* Buttons */
+#sheetSolo .ss-btn {
+  pointer-events: auto !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  min-height: 44px !important; padding: 0 20px !important; border-radius: 6px !important;
+  font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: 0.14em !important;
+  cursor: pointer !important; border: 1px solid rgba(190,200,211,0.28) !important;
+  transition: transform 0.12s ease, filter 0.16s ease, border-color 0.16s ease !important;
+}
+#sheetSolo .ss-btn svg { width: 15px !important; height: 15px !important; }
+#sheetSolo .ss-btn.is-primary { background: #328FEA !important; border-color: #328FEA !important; color: #F4F6FA !important; }
+#sheetSolo .ss-btn.is-launch { background: #E53935 !important; border-color: #E53935 !important; color: #F4F6FA !important; padding: 0 28px !important; }
+#sheetSolo .ss-btn.is-ghost { background: rgba(7,20,38,0.72) !important; color: #F4F6FA !important; }
+#sheetSolo .ss-btn:hover { filter: brightness(1.08) !important; border-color: #F4F6FA !important; }
+#sheetSolo .ss-btn:active { transform: scale(0.98) !important; }
+
+/* Step 2 Footer Bar */
+#sheetSolo .ss-track-footer {
+  pointer-events: auto !important;
+  display: flex !important; align-items: flex-end !important; justify-content: space-between !important; gap: 20px !important;
+  padding: 18px 22px !important; border-radius: 10px !important;
+  border: 1px solid rgba(190,200,211,0.2) !important; background: rgba(7,20,38,0.8) !important; backdrop-filter: blur(12px) !important;
+}
+#sheetSolo .ss-track-info { display: flex !important; flex-direction: column !important; gap: 8px !important; }
+#sheetSolo .ss-footer-actions { display: flex !important; align-items: center !important; gap: 10px !important; flex-shrink: 0 !important; }
+
+/* Step 3 & Step 4 Centered Glass Panels */
+#sheetSolo .ss-step-3, #sheetSolo .ss-step-4 { align-items: center !important; justify-content: center !important; }
+#sheetSolo .ss-center-panel, #sheetSolo .ss-launch-panel {
+  pointer-events: auto !important;
+  width: min(640px, 100%) !important;
+  display: flex !important; flex-direction: column !important; gap: 14px !important;
+  padding: 24px 28px !important; border-radius: 12px !important;
+  border: 1px solid rgba(190,200,211,0.22) !important; background: rgba(7,20,38,0.86) !important; backdrop-filter: blur(14px) !important;
+}
+#sheetSolo .ss-cfg-row {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 14px !important;
+  padding: 9px 0 !important; border-bottom: 1px solid rgba(190,200,211,0.12) !important;
+}
+#sheetSolo .ss-cfg-lbl { font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: 0.12em !important; color: #F4F6FA !important; }
+#sheetSolo .ss-cfg-lbl small { color: #879FB9 !important; font-weight: 500 !important; letter-spacing: 0.04em !important; }
+#sheetSolo .ss-cfg-static { font-size: 12px !important; font-weight: 700 !important; color: #BEC8D3 !important; letter-spacing: 0.12em !important; }
+#sheetSolo .ss-cfg-static.is-accent { color: #E53935 !important; }
+#sheetSolo .ss-seg { display: inline-flex !important; border-radius: 6px !important; overflow: hidden !important; border: 1px solid rgba(190,200,211,0.26) !important; background: #0B1B31 !important; }
+#sheetSolo .ss-seg-btn { min-height: 36px !important; padding: 0 13px !important; border: none !important; background: transparent !important; color: #9EB0C5 !important; font-size: 11px !important; font-weight: 700 !important; cursor: pointer !important; }
+#sheetSolo .ss-seg-btn.is-active { background: #E53935 !important; color: #F4F6FA !important; }
+
+#sheetSolo .ss-mini-sum, #sheetSolo .ss-launch-grid {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important;
+  padding: 12px !important; border-radius: 8px !important; background: rgba(11,27,49,0.75) !important; border: 1px solid rgba(190,200,211,0.14) !important;
+}
+#sheetSolo .ss-mini-sum { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+#sheetSolo .ss-mini-sum div, #sheetSolo .ss-launch-grid div { display: flex !important; flex-direction: column !important; gap: 3px !important; }
+#sheetSolo .ss-mini-sum span, #sheetSolo .ss-launch-grid span { font-size: 9px !important; font-weight: 700 !important; letter-spacing: 0.14em !important; color: #879FB9 !important; }
+#sheetSolo .ss-mini-sum b, #sheetSolo .ss-launch-grid b { font-size: 12.5px !important; font-weight: 700 !important; color: #F4F6FA !important; }
+#sheetSolo .ss-launch-grid b.is-red { color: #E53935 !important; }
+#sheetSolo .ss-launch-title { margin: -4px 0 0 0 !important; font-size: clamp(24px, 3vw, 34px) !important; font-weight: 800 !important; color: #F4F6FA !important; letter-spacing: 0.05em !important; }
+#sheetSolo .ss-launch-actions { display: flex !important; justify-content: flex-end !important; gap: 10px !important; margin-top: 6px !important; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  #sheetSolo .ss-steps b { display: none !important; }
+  #sheetSolo .ss-info-panel { width: min(300px, 44%) !important; padding: 16px !important; }
+  #sheetSolo .ss-mini-sum { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-height: 460px) {
+  #sheetSolo .ss-header { min-height: 44px !important; padding: 6px 14px 6px 64px !important; }
+  #sheetSolo .ss-body { inset: 44px 0 0 0 !important; padding: 10px 14px !important; }
+  #sheetSolo .ss-info-panel { width: 310px !important; padding: 12px 15px !important; gap: 8px !important; }
+  #sheetSolo .ss-hero-title { font-size: 20px !important; }
+  #sheetSolo .ss-desc { display: none !important; }
+  #sheetSolo .ss-bars { gap: 7px !important; }
+  #sheetSolo .ss-btn { min-height: 36px !important; font-size: 10.5px !important; }
+  #sheetSolo .ss-track-footer { padding: 10px 16px !important; }
+  #sheetSolo .ss-center-panel, #sheetSolo .ss-launch-panel { padding: 14px 18px !important; gap: 8px !important; }
+  #sheetSolo .ss-cfg-row { padding: 5px 0 !important; }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #sheetSolo .ss-header { padding-left: 16px !important; flex-wrap: wrap !important; }
+  #sheetSolo .ss-info-panel { position: static !important; width: 100% !important; margin-top: auto !important; }
+  #sheetSolo .ss-nav-top { max-width: 100% !important; }
+  #sheetSolo .ss-track-footer { flex-direction: column !important; align-items: stretch !important; }
+  #sheetSolo .ss-launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}

@@ -1,0 +1,125 @@
+/* Layar Single Player satu halaman */
+#sheetSolo{position:fixed;inset:0;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#1b2d4d,#0c1629 70%)!important;color:#e8eef8;font-family:Rajdhani,"Saira Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;overscroll-behavior:contain}
+#sheetSolo .irs{box-sizing:border-box;max-width:1340px;min-height:100%;margin:0 auto;padding:clamp(10px,2.6vw,36px) clamp(10px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.6vh,16px)}
+#sheetSolo .irs *{box-sizing:border-box}
+#sheetSolo .irs-head{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid #ffffff24}
+#sheetSolo .irs-logo{width:18px;height:18px;flex:none;border:3px solid #e53935;transform:rotate(45deg)}
+#sheetSolo .irs-head h2{margin:0;font-size:clamp(18px,2.8vw,32px);font-weight:700;letter-spacing:.01em;color:#fff}
+#sheetSolo .irs-head h2 b{color:#3d94f5;margin-left:14px}
+#sheetSolo button{font:inherit;color:inherit;cursor:pointer;margin:0;text-transform:none;text-shadow:none}
+#sheetSolo .irs-back{margin-left:auto;min-height:38px;padding:4px 18px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff0d;font-weight:700;font-size:15px}
+#sheetSolo .irs-sec{border:1px solid #ffffff22;border-radius:10px;background:#ffffff08;padding:8px 14px 12px;min-width:0}
+#sheetSolo .irs-sec h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:17px;font-weight:700;color:#fff}
+#sheetSolo .irs-sec h3 em{font-style:normal;color:#3d94f5}
+#sheetSolo .irs-sec h3::after{content:"";flex:1;height:1px;background:#ffffff1f}
+#sheetSolo .irs-row{display:grid;grid-auto-flow:column;gap:16px;overflow-x:auto;padding:4px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#sheetSolo .irs-tracks{grid-auto-columns:max(210px,calc((100% - 48px)/4))}
+#sheetSolo .irs-cars{grid-auto-columns:max(240px,calc((100% - 32px)/3))}
+#sheetSolo .irs-card{position:relative;display:block;padding:0;height:clamp(108px,20vh,160px);border-radius:10px;border:2px solid #ffffff30;background:#0d182c;overflow:hidden;text-align:left;scroll-snap-align:start;transition:transform .18s ease,border-color .18s ease}
+#sheetSolo .irs-card:hover{transform:translateY(-2px);border-color:#ffffff70}
+#sheetSolo .irs-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+#sheetSolo .irs-card img.ok{opacity:1}
+#sheetSolo .irs-info{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;background:linear-gradient(transparent,#060d1be6 55%)}
+#sheetSolo .irs-info b{display:block;font-size:18px;line-height:1.1;color:#fff;text-transform:uppercase}
+#sheetSolo .irs-info small{display:block;font-size:12px;color:#c5d0e2;white-space:nowrap}
+#sheetSolo .irs-info i{font-style:normal;color:#ffc53d}
+#sheetSolo .irs-tag{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:5px;background:#e53935;color:#fff;font-size:12px;font-weight:700;display:none}
+#sheetSolo .irs-gear{position:absolute;top:8px;left:8px;padding:1px 9px;border-radius:999px;border:1px solid #ffffff45;background:#0a1324cc;font-size:11px}
+#sheetSolo .irs-card.on{border-color:#ef4444;box-shadow:0 0 0 1px #ef4444,0 0 14px #ef444466}
+#sheetSolo .irs-card.on .irs-tag{display:block}
+#sheetSolo .irs-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+#sheetSolo .irs-opt{min-height:40px;padding:4px 14px;border-radius:7px;border:1px solid #ffffff38;background:#ffffff0c;font-size:15px}
+#sheetSolo .irs-opt b{margin-left:10px;color:#fff}
+#sheetSolo .irs-opt b::before{content:"[ ";color:#3d94f5}
+#sheetSolo .irs-opt b::after{content:" ]";color:#3d94f5}
+#sheetSolo .irs-test{margin-left:auto!important}
+#sheetSolo .irs-start{min-height:48px;padding:6px 44px;border:1px solid #ff8a80;border-radius:8px;background:linear-gradient(#f2453d,#c62f2a);box-shadow:0 0 16px #e5393577;font-weight:700;font-size:20px;color:#fff}
+
+/* Loading screen balapan: hanya transform/opacity supaya tetap halus */
+#soloScreen #sLoad{background:radial-gradient(100% 80% at 50% 30%,#1b2d4d,#080f1d);transition:opacity .35s ease;z-index:40}
+#soloScreen #sLoad.hidden{display:none}
+#soloScreen #sLoad.out{opacity:0;pointer-events:none}
+/* blur di atas canvas 3D mahal saat balapan */
+#soloScreen *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+#sheetSolo .irs-head h2{font-style:normal}
+/* HP mode landscape: muat satu layar */
+@media (max-height:500px){
+  #sheetSolo .irs{gap:5px;padding:6px 12px;justify-content:flex-start}
+  #sheetSolo .irs-head{padding-bottom:4px}
+  #sheetSolo .irs-back{min-height:30px}
+  #sheetSolo .irs-sec{padding:3px 8px 4px}
+  #sheetSolo .irs-sec h3{font-size:13px;margin-bottom:1px}
+  #sheetSolo .irs-row{gap:10px;padding:3px}
+  #sheetSolo .irs-card{height:25vh}
+  #sheetSolo .irs-info{padding:8px 8px 3px}
+  #sheetSolo .irs-info b{font-size:13px}
+  #sheetSolo .irs-info small{font-size:10px}
+  #sheetSolo .irs-tag,#sheetSolo .irs-gear{top:4px;font-size:9px}
+  #sheetSolo .irs-bar{gap:6px}
+  #sheetSolo .irs-bar h3{display:none}
+  #sheetSolo .irs-opt{min-height:30px;padding:2px 8px;font-size:12px}
+  #sheetSolo .irs-start{min-height:34px;padding:2px 20px;font-size:15px}
+}
+
+/* gambar kartu mode */
+#sheetMode .ir-mode-stage img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .4s ease}
+#sheetMode .ir-mode-stage img:not([src]){opacity:0}
+#sheetMode .ir-mode-card:hover .ir-mode-stage img{transform:scale(1.038)}
+/* loading PLAY RACE */
+.irs-gate{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;text-align:center;color:#fff;background:radial-gradient(100% 80% at 50% 30%,#1b2d4d,#080f1d);font-family:Rajdhani,"Roboto Condensed","Arial Narrow",system-ui,sans-serif;transition:opacity .3s ease}
+.irs-gate.out{opacity:0;pointer-events:none}
+
+/* loading screen */
+.irl{box-sizing:border-box;width:min(620px,90vw);color:#fff;text-align:left;font-family:Rajdhani,"Roboto Condensed",system-ui,sans-serif}
+.irl-brand{display:block;font-size:13px;font-weight:700;letter-spacing:.3em;color:#fff}
+.irl-brand b{color:#3d94f5}
+.irl-hero{position:relative;height:min(40vh,230px);margin:4px 0}
+.irl-hero::after{content:"";position:absolute;left:22%;right:22%;bottom:7%;height:14px;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent)}
+.irl-car{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;animation:irlIn .6s cubic-bezier(.2,.8,.2,1) both}
+.irl-car:not([src]){visibility:hidden}
+.irl h3{margin:0;font-size:clamp(22px,7vh,34px);font-style:italic;font-weight:800;line-height:1.1;color:#fff}
+.irl small{display:block;margin:2px 0 10px;font-size:13px;color:#9fb0cc}
+.irl-track{position:relative;height:6px;border-radius:99px;background:#ffffff1c;overflow:hidden}
+.irl-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#3d94f5,#ef4444);transform-origin:left;transform:scaleX(0);transition:transform .35s ease}
+.irl-track::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,#ffffff8c,transparent);transform:translateX(-100%);animation:irlSheen 1.4s linear infinite}
+.irl-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px}
+.irl p{margin:0;font-size:12px;letter-spacing:.14em;color:#c5d0e2}
+.irl-pct{font-size:20px;font-variant-numeric:tabular-nums}
+@keyframes irlIn{from{opacity:0;transform:translateX(60px)}}
+@keyframes irlSheen{to{transform:translateX(440%)}}
+@media (prefers-reduced-motion:reduce){.irl *,.irl *::after{animation:none!important}}
+.irs-notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9500;max-width:86vw;padding:10px 18px;border-radius:10px;background:#0b1426f2;border:1px solid #ef4444;color:#fff;font:600 14px system-ui,sans-serif;text-align:center}
+
+/* filter pada setir yang berputar membuat HP tersendat */
+#sWheel,#sWheel *{filter:none!important}
+#sWheel{will-change:transform}
+
+/* HUD balap */
+#soloScreen .s-hud-tl,#soloScreen .s-hud-tl *{font-family:Rajdhani,"Roboto Condensed",system-ui,sans-serif!important;text-shadow:none}
+#soloScreen .s-hud-tl .hpill{border:1px solid #ffffff2e;border-radius:9px;background:#0b1426d9;box-shadow:none}
+#soloScreen .s-hud-tl .hpill .hico{display:none}
+#soloScreen .hud-car-card.irh{display:flex;align-items:center;gap:10px;width:max-content;padding:6px 12px 4px 6px;border:1px solid #ffffff2e;border-radius:16px;background:#0b1426d9;box-shadow:none}
+.irh-dial{position:relative;width:108px;height:100px}
+.irh-dial svg{width:100%;height:100%;fill:none;stroke-width:9;stroke-linecap:round}
+.irh-bg{stroke:#ffffff1f}
+.irh-red{stroke:#ef444466;stroke-dasharray:0 85 15;stroke-linecap:butt}
+.irh-rpm{stroke:#3d94f5;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke-dashoffset .08s linear}
+.irh-rpm.hot{stroke:#ef4444}
+.irh-read{position:absolute;left:0;right:0;top:30px;text-align:center;line-height:1}
+#soloScreen .irh-read strong{display:block;font-size:32px;font-style:italic;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.irh-read span{font-size:10px;font-weight:700;letter-spacing:.18em;color:#9fb0cc}
+.irh-cap{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.2em;color:#9fb0cc}
+.irh-side{display:flex;flex-direction:column;gap:5px;width:78px}
+#soloScreen .irh .gear-pill{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:0;padding:1px 6px;border:1px solid #ffffff40;border-radius:8px;background:#ffffff10}
+#soloScreen .irh .gear-pill b{font-size:26px;line-height:1.1;color:#fff}
+#soloScreen .irh .gear-pill small{font-size:10px;color:#9fb0cc}
+#soloScreen .irh .gear-pill.red{border-color:#ef4444;background:#ef444433}
+.irh-n2o span{display:block;font-size:9px;font-weight:700;letter-spacing:.2em;color:#9fb0cc}
+.irh-n2o div{height:5px;border-radius:9px;background:#ffffff1f;overflow:hidden}
+.irh-n2o i{display:block;height:100%;background:#22d3ee;transform-origin:left}
+#soloScreen .irh .hbest{margin:0;font-size:10px;font-style:normal;color:#9fb0cc;white-space:nowrap}
+/* tanpa guncangan layar saat tabrakan */
+#soloCanvas.bump{animation:none!important}
+#soloScreen .hud-car-card.irh{flex-direction:row!important;min-width:0;max-width:none}
+#soloScreen .irh .gear-pill{flex-direction:row!important;width:auto;min-width:0;height:auto}

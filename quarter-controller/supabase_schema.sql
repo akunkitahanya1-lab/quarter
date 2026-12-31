@@ -97,3 +97,30 @@ ON public.quarter_controller_configs FOR UPDATE
 TO authenticated
 USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
+
+-- 4. Optional Device-Based Controller Profile Table (No Login Required)
+-- Useful when players want their custom controller layout/settings synced across reloads on a device ID.
+CREATE TABLE IF NOT EXISTS public.quarter_controller_device_profiles (
+  device_id TEXT PRIMARY KEY,
+  preset_id TEXT NOT NULL DEFAULT 'CLASSIC',
+  settings_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  layout_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  appearance_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  gamepad_mapping_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.quarter_controller_device_profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "qc_device_select"
+ON public.quarter_controller_device_profiles FOR SELECT
+USING (true);
+
+CREATE POLICY "qc_device_insert"
+ON public.quarter_controller_device_profiles FOR INSERT
+WITH CHECK (length(device_id) >= 8);
+
+CREATE POLICY "qc_device_update"
+ON public.quarter_controller_device_profiles FOR UPDATE
+USING (length(device_id) >= 8)
+WITH CHECK (length(device_id) >= 8);

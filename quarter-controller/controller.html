@@ -58,6 +58,14 @@
           <path d="M21 15l-5-5L5 21"></path>
         </svg>
       </button>
+      <button type="button" class="qc-pill qc-pill--icon" id="qc-btn-fs-landscape" title="Fullscreen &amp; Landscape" aria-label="Fullscreen dan Landscape">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+      </button>
       <button type="button" class="qc-pill qc-pill--icon" id="qc-btn-open-settings" title="Controller Settings" aria-label="Controller Settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="12" cy="12" r="3"></circle>
@@ -345,9 +353,10 @@
         <button type="button" class="qc-btn qc-btn--sm" id="qc-studio-cancel">Close</button>
         <span class="qc-studio-title">Background Studio</span>
       </div>
-      <div style="display:flex; align-items:center; gap:6px;">
+      <div class="qc-studio-actions">
+        <button type="button" class="qc-btn qc-btn--sm" id="qc-studio-fs-btn" title="Fullscreen dan Landscape">Fullscreen</button>
         <button type="button" class="qc-btn qc-btn--sm qc-btn--active" id="qc-studio-preview-toggle">Live Preview</button>
-        <button type="button" class="qc-btn qc-btn--sm qc-btn--primary" id="qc-studio-apply">Apply Background</button>
+        <button type="button" class="qc-btn qc-btn--sm qc-btn--primary" id="qc-studio-apply">Apply</button>
       </div>
     </header>
 
@@ -817,6 +826,7 @@
   <!-- Modular Scripts -->
   <script src="controller-input.js"></script>
   <script src="controller-layout.js"></script>
+  <script src="controller-db.js"></script>
   <script src="controller-background.js"></script>
   <script src="controller-settings.js"></script>
   <script src="controller-gamepad.js"></script>

@@ -92,6 +92,20 @@
       }
     }
 
+    async loadFromDB() {
+      if (!global.QuarterDB || typeof global.QuarterDB.loadConfig !== 'function') return null;
+      try {
+        const parsed = await global.QuarterDB.loadConfig();
+        if (!parsed) return null;
+        if (parsed.settings) {
+          this.values = mergeDeep(DEFAULT_SETTINGS, parsed.settings);
+        }
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
     saveAll(payload) {
       const bundle = {
         version: 2,
@@ -105,6 +119,10 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle));
       } catch (_) { /* ignore quota */ }
+
+      if (global.QuarterDB && typeof global.QuarterDB.saveConfig === 'function') {
+        global.QuarterDB.saveConfig(bundle).catch(() => {});
+      }
 
       this.syncToSupabase(bundle);
       return bundle;

@@ -1080,3 +1080,24 @@ body[data-label-pos="above"] .qc-btn-sub {
   border-color: var(--qc-border-active);
   background: rgba(240, 242, 245, 0.22);
 }
+
+/* QGS_CONTROLLER_FS_AND_STUDIO_FIX */
+.qc-studio-head {
+  height: auto !important;
+  min-height: 46px;
+  padding: 8px 10px !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qc-studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.qc-pill--icon.is-active {
+  border-color: rgba(53, 208, 240, 0.85);
+  color: #7fe3ff;
+  box-shadow: 0 0 0 2px rgba(53, 208, 240, 0.18);
+}

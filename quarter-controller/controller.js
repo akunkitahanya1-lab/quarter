@@ -516,6 +516,7 @@
       persistConfiguration('Background applied');
       renderBackgroundGallery();
       closeStudio();
+      if (settings.values.landscapeLock) enterFullscreenLandscape();
     });
   }
 
@@ -1091,6 +1092,59 @@
     window.addEventListener('resize', () => { if (layout) layout.applyAll(false); });
   }
 
+  async function enterFullscreenLandscape() {
+    const root = document.documentElement;
+    let fsOk = false;
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (typeof req === 'function') {
+          await req.call(root);
+        }
+      }
+      fsOk = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    } catch (_) {
+      fsOk = false;
+    }
+    let rotOk = false;
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+        rotOk = true;
+      }
+    } catch (_) {
+      rotOk = false;
+    }
+    syncFullscreenButtonState();
+    if (fsOk && rotOk) {
+      showToast('Fullscreen dan landscape aktif');
+    } else if (fsOk) {
+      showToast('Layar penuh aktif. Putar HP ke landscape');
+    } else if (rotOk) {
+      showToast('Orientasi landscape aktif');
+    } else {
+      showToast('Putar HP ke landscape untuk kontrol optimal');
+    }
+  }
+
+  function syncFullscreenButtonState() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const topBtn = qs('#qc-btn-fs-landscape');
+    const stBtn = qs('#qc-studio-fs-btn');
+    if (topBtn) topBtn.classList.toggle('is-active', isFs);
+    if (stBtn) stBtn.classList.toggle('qc-btn--active', isFs);
+  }
+
+  function initFullscreenControls() {
+    const topBtn = qs('#qc-btn-fs-landscape');
+    const stBtn = qs('#qc-studio-fs-btn');
+    if (topBtn) topBtn.addEventListener('click', enterFullscreenLandscape);
+    if (stBtn) stBtn.addEventListener('click', enterFullscreenLandscape);
+    document.addEventListener('fullscreenchange', syncFullscreenButtonState);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButtonState);
+    syncFullscreenButtonState();
+  }
+
   function init() {
     stageEl = qs('#qc-stage');
     layout = new window.QuarterLayout.QuarterLayoutManager(stageEl, () => syncSettingsControls());
@@ -1114,6 +1168,27 @@
     bindButtons();
     bindStudioEvents();
     bindUI();
+    initFullscreenControls();
+    if (typeof bg.loadFromDB === 'function' || typeof settings.loadFromDB === 'function') {
+      Promise.all([
+        typeof settings.loadFromDB === 'function' ? settings.loadFromDB() : Promise.resolve(null),
+        typeof bg.loadFromDB === 'function' ? bg.loadFromDB() : Promise.resolve([])
+      ]).then(([dbCfg, dbBgs]) => {
+        if (dbCfg) {
+          if (dbCfg.layout && dbCfg.layout.elements && dbCfg.layout.elements.GROUP_ACTIONS) {
+            layout.loadSerialized(dbCfg.layout);
+            layout.applyAll(false);
+          }
+          if (dbCfg.appearance) bg.loadSerialized(dbCfg.appearance);
+          if (dbCfg.gamepadMapping) gamepad.setMapping(dbCfg.gamepadMapping);
+          applySettingsToEngine();
+        }
+        if (Array.isArray(dbBgs) && dbBgs.length) {
+          bg.apply(false);
+          if (typeof renderBackgroundGallery === 'function') renderBackgroundGallery();
+        }
+      }).catch(() => {});
+    }
 
     gamepad.onRemapped = (qBtn, pIdx) => { showToast(`${qBtn} mapped to Button ${pIdx}`); renderMappingRows(); };
     gamepad.onTestFrame = updateGamepadTestUI;

@@ -85,7 +85,22 @@
     saveLocalGallery() {
       try {
         localStorage.setItem(STORAGE_KEY_GALLERY, JSON.stringify(this.customItems.slice(0, 10)));
-      } catch (_) { /* ignore storage quota */ }
+      } catch (_) { /* ignore storage quota; full-res stored in IndexedDB */ }
+    }
+
+    async loadFromDB() {
+      if (!global.QuarterDB || typeof global.QuarterDB.loadBackgrounds !== 'function') return [];
+      try {
+        const dbItems = await global.QuarterDB.loadBackgrounds();
+        if (!Array.isArray(dbItems) || !dbItems.length) return [];
+        const byId = new Map();
+        dbItems.forEach((it) => { if (it && it.id) byId.set(it.id, it); });
+        this.customItems.forEach((it) => { if (it && it.id && !byId.has(it.id)) byId.set(it.id, it); });
+        this.customItems = Array.from(byId.values());
+        return this.customItems;
+      } catch (_) {
+        return [];
+      }
     }
 
     getAllItems() {
@@ -210,6 +225,9 @@
         existing.transform = cleanTransform;
         existing.name = draft.name || existing.name;
         this.saveLocalGallery();
+        if (global.QuarterDB && typeof global.QuarterDB.saveBackground === 'function') {
+          global.QuarterDB.saveBackground(existing).catch(() => {});
+        }
         this.setActive(existing.id, true, cleanTransform);
         return existing;
       }
@@ -258,6 +276,9 @@
 
       this.customItems.unshift(entry);
       this.saveLocalGallery();
+      if (global.QuarterDB && typeof global.QuarterDB.saveBackground === 'function') {
+        global.QuarterDB.saveBackground(entry).catch(() => {});
+      }
       this.setActive(entry.id, true, cleanTransform);
       return entry;
     }
@@ -267,6 +288,9 @@
       if (!item) return;
       this.customItems = this.customItems.filter((it) => it.id !== id);
       this.saveLocalGallery();
+      if (global.QuarterDB && typeof global.QuarterDB.deleteBackground === 'function') {
+        global.QuarterDB.deleteBackground(id).catch(() => {});
+      }
 
       if (this.supabase && item.storagePath) {
         try {
